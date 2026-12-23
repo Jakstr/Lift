@@ -248,3 +248,10 @@ body::before{transition:background-color .3s}
 [data-look=light] .th.duo,[data-look=light] .exhero .demo i{background-blend-mode:multiply}
 [data-look=light] #rest{background:#fff;color:var(--ink);box-shadow:0 -1px 0 var(--line)}[data-look=light] #rest .p{background:var(--field)}[data-look=light] #rest .btn:not(.go){background:var(--well)}
 [data-look=light] .sd .x{color:#fff}[data-look=light] .wkd .x{box-shadow:none}
+
+/* ---------- ready, almost ready, resting ---------- */
+:root{--ready:light-dark(#14A06A,#4AD9A7);--almost:light-dark(#EBA900,#FFD166);--rest:light-dark(#E8513A,#FF7A63)}
+.hero .top{align-items:flex-start;margin-bottom:10px}.hero .top h1{font-size:23px;font-stretch:114%;line-height:1.12;padding-top:9px}.hero .top h1,.rkey small{letter-spacing:-.005em}.hero .top .ib{margin-right:-8px}.hero{--bh:min(33vh,290px)}.hero.wk{--bh:min(29vh,250px)}
+.rkey{display:grid;gap:9px;width:100%;margin:14px 0 4px;color:var(--on)}.rkey>span{display:flex;gap:11px;align-items:flex-start}.rkey i,.rinfo i,.mst i{width:15px;height:15px;border-radius:50%;flex:none;margin-top:3px}.rkey b{display:block;font-size:15px;line-height:1.3;font-weight:800}.rkey small{display:block;font-size:14px;line-height:1.3;color:var(--onm)}
+.rinfo{display:grid;gap:14px}.rinfo li{display:flex;gap:12px;line-height:1.35}.rinfo b{display:block}.rinfo small{display:block;font-size:14px;color:var(--mut);margin-top:2px}@media(max-height:700px){.hero{--bh:190px}}.rinfo .no{box-shadow:inset 0 0 0 2px var(--mut)}
+.mst{display:flex;align-items:center;gap:9px;font-weight:700;margin-bottom:12px}.mst i{margin:0}

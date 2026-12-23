@@ -1,6 +1,5 @@
 // news is written by hand and shown once after an update. at is stamped by tools/release.py.
-const BUILD={at:'2026-12-23T20:10+01:00',news:[
-  'Light mode is redone: pale colours all the way through, also the figures, the exercise pictures and the bottom bar.',
-  'Twelve themes. Ocean, Sunset, Sand, Volt and Midnight are new, and every theme now colours the whole app. Pick one under Settings.',
-  'The speckled pattern in the bottom bar is gone.'
+const BUILD={at:'2026-12-23T20:23+01:00',news:[
+  'The body on the front page is easier to read: green is ready, yellow is almost ready and red is resting. The line above it says what you can train.',
+  'Tap the list under the body to see what the colours mean, or tap a muscle to see when you last trained it.'
 ]};

@@ -25,8 +25,9 @@ A.settings2=()=>{shut();open('settings')};
 function tabHome(){
   const st=M.st,anim=firstHome;firstHome=false;
   const tp=Store.list('templates').sort((a,b)=>(a.at||0)-(b.at||0)),sg=sugCard();
-  return `<div class="field hero ${cfg().weekGoal?'wk':''}"><div class="wrap"><div class="row top">${chips()}<span class="sp"></span><button class="ib" data-a="settings" aria-label="Settings">${icon('gear',26)}</button></div>
-  <div id="hb">${bodies(recFill,1)}</div>
+  return `<div class="field hero ${cfg().weekGoal?'wk':''}"><div class="wrap"><div class="row top"><h1 class="sp">${readyTitle()}</h1><button class="ib" data-a="settings" aria-label="Settings">${icon('gear',26)}</button></div>${cfg().weekGoal?`<div class="row">${chips()}</div>`:''}
+  <div id="hb">${bodies(readyFill,1)}</div>
+  ${readyKey()}
   ${streakRow()}${cfg().weekGoal?`<button class="wbtn" data-a="streak" aria-label="${st.streak.done} of ${st.streak.goal} workouts this week">${weekBar(st.streak.done,st.streak.goal,anim)}</button>`:''}
   <button class="btn go full huge" data-a="train">${UI.cur?'Resume workout':'Start workout'}</button></div></div>
   <div class="wrap">${notices()}${quickBar()}</div>
@@ -130,7 +131,7 @@ A.goalrm=()=>{Store.del('goals','x_'+UI.gx);shut();changed()};
 
 /* muscle sheet */
 A.muscle=el=>{const m=el.dataset.m,o=M.st.mus[m]||{},wk=(M.st.weeks.get(wnum(dnum(Date.now())))||{mus:{}}).mus[m]||0,r=M.st.musRank[m],t=Object.keys(M.st.exs).map(exOf).filter(x=>x.p.includes(m)).sort((a,b)=>M.st.exs[b.i].n-M.st.exs[a.i].n).slice(0,4),sug=t.length?t:searchEx({mus:m,recent:false}).slice(0,4);
-  sheet(MUS[m],`<div class="facts"><div><b>${o.last?ago(o.last)[0].toUpperCase()+ago(o.last).slice(1):'Never'}</b><small>Last trained</small></div><div><b class="num">${fx(wk,1)}</b><small>Sets this week</small></div><div><b>${r?r.name:'None'}</b><small>Rank</small></div></div><h3 style="margin-top:12px">${t.length?'What you train it with':'Try one of these'}</h3>${sug.map(x=>`<button class="li" data-a="exercise" data-x="${esc(x.i)}">${thumb(x)}<span class="t"><b>${esc(x.n)}</b></span></button>`).join('')}`)};
+  sheet(MUS[m],`${(s=>s?`<p class="mst"><i style="background:var(--${s})"></i>${STN.find(q=>q[0]===s)[1]}</p>`:'')(muscleStates()[m])}<div class="facts"><div><b>${o.last?ago(o.last)[0].toUpperCase()+ago(o.last).slice(1):'Never'}</b><small>Last trained</small></div><div><b class="num">${fx(wk,1)}</b><small>Sets this week</small></div><div><b>${r?r.name:'None'}</b><small>Rank</small></div></div><h3 style="margin-top:12px">${t.length?'What you train it with':'Try one of these'}</h3>${sug.map(x=>`<button class="li" data-a="exercise" data-x="${esc(x.i)}">${thumb(x)}<span class="t"><b>${esc(x.n)}</b></span></button>`).join('')}`)};
 
 /* ---------- workouts ---------- */
 PAGES.workout=({id},pg)=>{const w=M.w.find(q=>q.id===id);if(!w)return bar('Workout');const i=w.$,g=woG(w);pg.strip=()=>GC[g].strip;

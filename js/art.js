@@ -15,7 +15,8 @@ const bodies=(fill,tap)=>`<div class="bodies">${bodySvg('f',fill,tap)}${bodySvg(
 function paintBody(el,fill){if(!el)return;for(const p of el.querySelectorAll('.mus')){const f=fill(p.dataset.m)||{};p.style.fill=f.c||'';p.style.fillOpacity=f.o??'';p.setAttribute('class','mus '+(f.cls||''))}}
 // One ramp from full yellow down to pale blue. Solid steps, so nothing turns muddy on the blue field.
 const RAMP=['var(--h0)','var(--h1)','var(--h2)','var(--h3)','var(--h4)'],heat=i=>({c:RAMP[Math.max(0,Math.min(4,i))],o:1});
-const recFill=m=>{const o=M.st.mus[m];if(!o||!o.last)return null;const d=dnum(Date.now())-dnum(o.last);return d>7?null:heat(d<=0?0:d<=1?1:d<=2?2:d<=4?3:4)};
+// the front page map: ready, almost ready or resting, see state() in home.js
+const readyFill=m=>{const s=muscleStates()[m];return s?{c:`var(--${s})`,o:1}:null};
 const volFill=src=>m=>{const n=src[m]||0;return n<=0?null:heat(n>=12?0:n>=8?1:n>=4?2:n>=2?3:4)};
 const hitFill=h=>m=>{const a=h[m];if(!a)return null;const f=a.plan?a.done/a.plan:0;return a.done>0?heat(f>=.99?0:f>=.5?1:2):{cls:'plan'}};
 const exFill=x=>m=>x.p.includes(m)?heat(0):x.s.includes(m)?heat(3):null;

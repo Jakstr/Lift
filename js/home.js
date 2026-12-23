@@ -50,3 +50,30 @@ function statTiles(){
 const goTab=(t,f)=>()=>{if(f)f();setTab(t)};
 A.toprog=goTab('prog',()=>UI.ptab='all');A.torank=goTab('ranks');A.tobadge=goTab('prog',()=>UI.ptab='bdg');
 const seasonCard=()=>{const d=new Date(),on=d.getMonth()===11&&d.getDate()>=10||d.getMonth()===0&&d.getDate()<=15;return on?`<div class="wrap" style="padding-top:18px">${recapCard()}</div>`:''};
+
+/* The body on the front page has three colours. Resting: two sets or more today or yesterday. Almost ready: trained two or three days ago,
+   or only lightly since. Ready: four days or more. A muscle you have not trained for 30 days has no colour, unless that goes for all of them. */
+let msFor=null,msAt=0,msRes={};
+function muscleStates(){
+  const now=dnum(Date.now());if(msFor===M.st&&msAt===now)return msRes;const o={},old={};
+  for(const m in M.st.mus){const l=M.st.mus[m].last;if(!l)continue;(now-dnum(l)>30?old:o)[m]='ready'}
+  if(!Object.keys(o).length)Object.assign(o,old);
+  for(let i=M.w.length-1;i>=0;i--){const w=M.w[i],d=now-dnum(w.start);if(d>3)break;for(const m in w.$.mus){const n=w.$.mus[m];if(d<=1&&n>=2)o[m]='rest';else if(n>=1&&o[m]!=='rest')o[m]='almost'}}
+  msFor=M.st;msAt=now;return msRes=o;
+}
+// Muscles with the same state are named together where that is how people say it.
+const TOGETHER=[['Legs',['quads','hams','glutes','calves']],['Back',['lats','upback']],['Shoulders',['delts','reardelt']],['Arms',['biceps','triceps','forearms']],['Thighs',['quads','hams']]];
+const MORDER=['chest','lats','upback','delts','quads','hams','biceps','triceps','glutes','abs','calves','reardelt','lowback','traps','forearms','obliques','adductors','abductors','neck'];
+function named(ms){const left=new Set(ms),out=[];for(const [n,g] of TOGETHER)if(g.every(m=>left.has(m))){out.push([n,MORDER.indexOf(g[0]),n!=='Back']);g.forEach(m=>left.delete(m))}
+  for(const m of left)out.push([MUS[m],MORDER.indexOf(m),/s$/.test(MUS[m])]);return out.sort((a,b)=>a[1]-b[1])}
+const STN=[['ready','Ready'],['almost','Almost ready'],['rest','Resting']];
+function readyTitle(){
+  const s=muscleStates(),k=Object.keys(s),of=(v,big)=>named(k.filter(m=>s[m]===v&&(!big||MORDER.indexOf(m)<8)));if(!k.length)return 'Train, and your muscles light up here';
+  const say=(a,w)=>{a=a.slice(0,3);return `${cap(list(a.map(x=>x[0].toLowerCase())))} ${a.length>1||a[0][2]?'are':'is'} ${w}`};
+  if(k.every(m=>s[m]==='ready'))return 'Everything is ready';
+  const r=of('ready',1);if(r.length)return say(r,'ready');const a=of('almost',1);if(a.length)return say(a,'almost ready');
+  const x=of('ready');return x.length?say(x,'ready'):'Your muscles are resting';
+}
+const mNames=(a,n)=>cap(a.slice(0,n).map(x=>x[0].toLowerCase()).join(', '))+(a.length>n?` +${a.length-n}`:'');
+const readyKey=()=>{const s=muscleStates(),r=STN.map(([v,n])=>[v,n,named(Object.keys(s).filter(m=>s[m]===v))]).filter(q=>q[2].length);return r.length?`<button class="rkey" data-a="readyinfo" aria-label="What the colours mean">${r.map(([v,n,a])=>`<span><i style="background:var(--${v})"></i><span><b>${n}</b><small>${mNames(a,5)}</small></span></span>`).join('')}</button>`:''};
+A.readyinfo=()=>{const s=muscleStates(),w=v=>{const a=named(Object.keys(s).filter(m=>s[m]===v));return a.length?`<small>${mNames(a,99)}</small>`:''};sheet('What the colours mean',`<ul class="rinfo"><li><i style="background:var(--ready)"></i><span><b>Ready</b>Four days or more since you trained it.${w('ready')}</span></li><li><i style="background:var(--almost)"></i><span><b>Almost ready</b>Two or three days ago, or only a set or so since then.${w('almost')}</span></li><li><i style="background:var(--rest)"></i><span><b>Resting</b>Two sets or more today or yesterday.${w('rest')}</span></li><li><i class="no"></i><span><b>No colour</b>Not trained in the last 30 days.</span></li></ul><p class="mut" style="margin-top:14px">This is a rule of thumb. It counts days and sets, not how hard you went. Tap a muscle to see when you last trained it.</p>`)};
