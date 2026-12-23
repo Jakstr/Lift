@@ -164,6 +164,7 @@ function coach(id,gym,skip){
   const top=q=>q.b.reduce((a,s)=>x.t==='w'?((s.w||0)>(a.w||0)||((s.w||0)===(a.w||0)&&s.r>a.r)?s:a):((s.r||s.t||0)>(a.r||a.t||0)?s:a)),L=top(h[h.length-1]);
   if(x.t==='t')return L.t?{t:L.t+5,last:L}:null;if(x.t==='r')return{r:(L.r||0)+1,last:L};if(x.t==='b'||x.t==='a')return L.r?{...(L.w?{w:L.w}:{}),r:L.r+1,last:L}:null;
   if(!L.w||!L.r)return null;
+  const pt=planTarget(id,h,top);if(pt)return pt;
   const rs=h.map(q=>top(q).r).filter(Boolean).sort((a,b)=>a-b),hi=Math.min(20,Math.max(8,rs[Math.floor(rs.length*.8)]||10)),lo=Math.max(4,Math.min(hi-2,rs[Math.floor(rs.length*.25)]||8));
   if(L.r<hi)return{w:L.w,r:L.r+1,last:L};
   const used=[...new Set(here.flatMap(q=>q.b.map(s=>s.w||0)))].sort((a,b)=>a-b),gaps=used.slice(1).map((v,i)=>v-used[i]).filter(g=>g>=1).sort((a,b)=>a-b),step=gaps.length>2?gaps[gaps.length>>2]:x.e==='Dumbbell'?2:2.5;

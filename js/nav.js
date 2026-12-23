@@ -1,7 +1,7 @@
 // Moving around: the marker in the bottom bar, tabs that slide the way you go, pages that come in from the side,
 // and a swipe from the left edge to go back.
 const NAVC={home:'#FF8A70',ex:'#6BAEFF',ranks:'#FFCB47',prog:'#4AD9A7'};
-const SIDE=new Set(['exercise','settings','history','programs','workout','import','year']);
+const SIDE=new Set(['exercise','settings','history','programs','workout','import','year','suggest']);
 let enterT=0;
 function setTab(t){
   const at=k=>TABS.findIndex(q=>q[0]===k),dir=at(t)-at(UI.tab);UI.tab=t;renderTab();renderNav();scrollTo(0,0);if(!dir||calm())return;

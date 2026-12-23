@@ -228,3 +228,8 @@ body::before{transition:background-color .3s}
 .ms .num{display:flex;justify-content:flex-end;align-items:center;gap:3px}.ms .num .ic{color:var(--ok)}
 [class*=g-] .chart{--link:var(--gc)}
 .bc0{--go:#FFC53D;--goink:#2E1D00}.bc1{--go:#6BAEFF;--goink:#04193A}.bc2{--go:#FF8A84;--goink:#3A0509}.bc3{--go:#5FD6A4;--goink:#032A1B}.bc4{--go:#B79BFF;--goink:#1D0A47}.bc5{--go:#FF9ACB;--goink:#3D0523}
+
+/* ---------- notices, suggested workout ---------- */
+.note{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px 12px 12px 14px;border-radius:18px;background:color-mix(in srgb,var(--gc) 17%,var(--bg));animation:pop .4s cubic-bezier(.2,1.5,.4,1)}.note>span{color:var(--gc)}.note p{flex:1;line-height:1.25}.note small{display:block;color:var(--mut);font-size:14px}.note .btn{background:var(--gc);color:var(--gi)}.note .ib{margin:0 -8px 0 -6px}
+.sgo{position:sticky;bottom:0;margin-top:-76px;padding:26px 18px calc(16px + var(--sab));background:linear-gradient(#0000,var(--bg) 24px);z-index:6;pointer-events:none}.sgo .btn{max-width:644px;margin:auto;pointer-events:auto}
+.sgt{color:var(--link)!important;font-weight:700}.stf{color:#F2A20C}.news{display:grid;gap:12px}.news li{padding-left:20px;position:relative;line-height:1.4}.news li::before{content:"";position:absolute;left:0;top:7px;width:9px;height:9px;border-radius:50%;background:var(--hot)}

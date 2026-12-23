@@ -5,6 +5,7 @@ A gym workout tracker for the phone. Log sets live or from a plan, see which mus
 - Over 900 exercises, with an animated 2D figure for the common ones
 - Records, 1RM, rank per exercise and overall, XP and badges
 - Streak that allows days off, optional weekly goal
+- Suggested workout from the muscles that have rested the longest, and a heads up when a lift stands still
 - Plate calculator, warm-up sets, rest timer, body weight and goals
 - Import from Liftoff, Strong and Hevy
 - Works without a connection once it has been opened
@@ -21,7 +22,7 @@ It is a static page with no build step. After every change, run
 
     python3 tools/release.py
 
-and push. The script stamps a new version in `sw.js`. Without it, phones that already have the app keep the old version. With it, they update by themselves and keep all data.
+and push. The script stamps a new version in `sw.js`. Without it, phones that already have the app keep the old version. With it, an Update button shows up on the front page and all data is kept. The list under What is new is in `js/version.js`.
 
 To run it locally: `python3 -m http.server`, then open http://localhost:8000
 
