@@ -9,6 +9,7 @@ const Update=(()=>{
     const had=!!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||going)return;going=true;before();location.reload()});
     try{reg=await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'})}catch(e){return}
+    if(!reg)return;
     last=Date.now();
     const watch=w=>w&&w.addEventListener('statechange',()=>{if(w.state==='installed')go()});
     watch(reg.installing);reg.addEventListener('updatefound',()=>watch(reg.installing));

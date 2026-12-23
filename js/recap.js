@@ -17,18 +17,18 @@ PAGES.recap=(p)=>{const r=p.r||(p.r=recap(p.y)),S=p.S||(p.S=slidesOf(r)),i=p.i||
   return `<div class="field intro rec"><div class="obtop"><button class="ib" data-a="close" aria-label="Close">${icon('close',26)}</button><div class="dots" role="img" aria-label="Page ${i+1} of ${S.length}">${S.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div><span class="ib"></span></div>
   <div class="obbody" data-k="r${i}"><div class="rcs" data-a="rcnext">${S[i]}</div><div class="row" style="gap:10px">${i?`<button class="btn" data-a="rcback" aria-label="Previous">${icon('back',24)}</button>`:''}<button class="btn go full huge sp" data-a="${i<S.length-1?'rcnext':o?'rcyear':'close'}" data-y="${o||''}">${i<S.length-1?'Next':o?'See '+o:'Done'}</button></div></div></div>`};
 PAGES.recap.after=p=>{const i=p.props.i||0;if(p.shown===i)return;p.shown=i;
-  const st=$('.stage',p.el);if(st){const x=exOf(st.dataset.x),m=moveOf(x);if(m)Figure.play(st,MOVES[m],{female:cfg().sex==='f',p:x.p,s:x.s});else st.innerHTML=bodies(exFill(x))}
+  const st=$('.stage',p.el);if(st){const x=exOf(st.dataset.x),m=moveOf(x);if(m)Figure.skin(SKIN);if(m)Figure.play(st,MOVES[m],{female:cfg().sex==='f',p:x.p,s:x.s});else st.innerHTML=bodies(exFill(x))}
   const h=$('[data-count]',p.el);if(h){const to=+h.dataset.count;if(calm())h.textContent=fx(to,0);else{const t0=performance.now();(function f(n){const k=Math.min(1,Math.max(0,(n-t0)/1500));h.textContent=fx(to*(1-(1-k)**4),0);if(k<1&&h.isConnected)requestAnimationFrame(f)})(t0)}}
   if(i===p.props.S.length-1)flecks(innerWidth/2,innerHeight*.35,80)};
 const rcGo=d=>{const p=top_();if(p.name!=='recap')return;const n=(p.props.i||0)+d;if(n<0||n>=p.props.S.length)return;p.props.i=n;draw(p)};
 A.rcnext=()=>rcGo(1);A.rcback=()=>rcGo(-1);
 A.rcyear=el=>{const p=top_();p.props={y:+el.dataset.y};p.shown=null;draw(p)};
 A.recap=el=>open('recap',{y:+el.dataset.y});
-const recapCard=()=>{const y=years()[0],r=M.w.filter(w=>new Date(w.start).getFullYear()===y).length;return r>=10?`<button class="field rcc" data-a="recap" data-y="${y}"><span class="t"><b>Your ${y}</b><small>${r} workouts, one minute to look back</small></span><span class="playb">${icon('play',22)}</span></button>`:''};
+const recapCard=()=>{const y=years()[0],r=M.w.filter(w=>new Date(w.start).getFullYear()===y).length;return r>=10?`<button class="field rcc g-Cardio" data-a="recap" data-y="${y}"><span class="t"><b>Your ${y}</b><small>${r} workouts, one minute to look back</small></span><span class="playb">${icon('play',22)}</span></button>`:''};
 const dustyList=()=>{const d=dusty();return d.length?`<section class="s">${secH('Worth bringing back')}${d.map(o=>`<button class="li" data-a="exercise" data-x="${esc(o.x.i)}">${thumb(o.x)}<span class="t"><b>${esc(o.x.n)}</b><small>Done ${o.n} times, last ${ago(o.last)}</small></span></button>`).join('')}</section>`:''};
 
 /* plans from your own workouts */
-const habitPart=()=>{const h=habits();return h.length?`<section class="s"><div class="row"><div class="sp"><h2>From your workouts</h2><p class="mut">What you keep coming back to</p></div><button class="btn go sm" data-a="addhabit">Add</button></div>${h.map(d=>`<div class="li"><span class="minib">${bodies(planFill(d.ex))}</span><span class="t"><b>${d.n}</b><small>${d.ex.map(e=>exOf(e.x).n.replace(/ \(.*/,'')).join(', ')}</small></span></div>`).join('')}</section>`:''};
+const habitPart=()=>{const h=habits();return h.length?`<section class="s"><div class="row"><div class="sp"><h2>From your workouts</h2><p class="mut">What you keep coming back to</p></div><button class="btn go sm" data-a="addhabit">Add</button></div>${h.map(d=>`<div class="li">${mini(planG(d.ex),bodies(planFill(d.ex)))}<span class="t"><b>${d.n}</b><small>${d.ex.map(e=>exOf(e.x).n.replace(/ \(.*/,'')).join(', ')}</small></span></div>`).join('')}</section>`:''};
 A.addhabit=()=>{const have=new Set(Store.list('templates').map(t=>t.name)),h=habits();h.forEach((d,i)=>Store.put('templates',uid(),{name:have.has(d.n)?d.n+' 2':d.n,at:Date.now()+i,ex:d.ex}));if(top_())close();else refresh();say(`${h.length} plans added`)};
 
 /* gyms */
@@ -54,18 +54,21 @@ const mFirst=()=>{const d=M.w.length?new Date(M.w[0].start):new Date();return d.
 const mName=(k,o={month:'long',year:'numeric'})=>new Date(Math.floor(k/12),k%12,1).toLocaleDateString('en-GB',o);
 const mCells=(k,cell)=>{const y=Math.floor(k/12),m=k%12,a=dnum(+new Date(y,m,1)),n=new Date(y,m+1,0).getDate(),off=(new Date(y,m,1).getDay()+6)%7;return '<span></span>'.repeat(off)+Array.from({length:n},(_,i)=>cell(a+i,i+1)).join('')};
 const mStat=k=>{const id=`w-${Math.floor(k/12)}-${String(k%12+1).padStart(2,'0')}`;return M.w.filter(w=>monthId(w.start)===id)};
+// the main muscle group of each day
+const dayG=W=>{const o=new Map();for(const w of W)o.set(dnum(w.start),woG(w));return o};
 function monthCal(){
-  const k=UI.cal=Math.max(mFirst(),Math.min(mNow(),UI.cal??mNow())),days=M.st.days,td=dnum(Date.now()),W=mStat(k),nd=new Set(W.map(w=>dnum(w.start))).size,h=W.reduce((a,w)=>a+Math.min(300,(w.end-w.start)/6e4),0)/60;
+  const k=UI.cal=Math.max(mFirst(),Math.min(mNow(),UI.cal??mNow())),days=M.st.days,td=dnum(Date.now()),W=mStat(k),dg=dayG(W),nd=new Set(W.map(w=>dnum(w.start))).size,h=W.reduce((a,w)=>a+Math.min(300,(w.end-w.start)/6e4),0)/60;
   return `<div class="mhead"><button class="ib" data-a="calgo" data-v="-1" aria-label="Previous month" ${k<=mFirst()?'disabled':''}>${icon('back',24)}</button><h2>${mName(k)}</h2><button class="ib flipx" data-a="calgo" data-v="1" aria-label="Next month" ${k>=mNow()?'disabled':''}>${icon('back',24)}</button></div>
-  <div class="mgrid">${['M','T','W','T','F','S','S'].map(l=>`<b>${l}</b>`).join('')}${mCells(k,(d,n)=>{const c=days.get(d)||0;return c?`<button class="x ${d===td?'td':''}" data-a="calday" data-v="${d}" aria-label="${n}, ${c} ${c===1?'workout':'workouts'}">${n}${c>1?`<i>${c}</i>`:''}</button>`:`<span class="${d===td?'td':''} ${d>td?'fu':''}">${n}</span>`})}</div>
+  <div class="mgrid">${['M','T','W','T','F','S','S'].map(l=>`<b>${l}</b>`).join('')}${mCells(k,(d,n)=>{const c=days.get(d)||0;return c?`<button class="x g-${dg.get(d)} ${d===td?'td':''}" data-a="calday" data-v="${d}" aria-label="${n}, ${c} ${c===1?'workout':'workouts'}">${n}${c>1?`<i>${c}</i>`:''}</button>`:`<span class="${d===td?'td':''} ${d>td?'fu':''}">${n}</span>`})}</div>
+  <div class="mleg">${Object.keys(GC).filter(g=>[...dg.values()].includes(g)).map(g=>`<span class="g-${g}"><i></i>${g}</span>`).join('')}</div>
   <p class="mut mfoot">${nd?`Trained ${nd} ${nd===1?'day':'days'}${h>=1?`, ${fx(h,0)} hours`:''}`:'No workouts this month'}</p>
   <button class="btn full" data-a="calyear">${icon('cal',20)}Whole year</button>`;
 }
 A.calgo=el=>{UI.cal+= +el.dataset.v;$('#mcal').innerHTML=monthCal()};
 A.calday=el=>{const l=byDay().get(+el.dataset.v)||[];if(l.length===1)return open('workout',{id:l[0].id});sheet(dayDate(+el.dataset.v).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}),l.map(wRow).join(''))};
 A.calyear=()=>open('year',{y:Math.floor(UI.cal/12)});
-PAGES.year=({y})=>{const days=M.st.days,td=dnum(Date.now()),a=Math.floor(mFirst()/12),b=Math.floor(mNow()/12),W=M.w.filter(w=>new Date(w.start).getFullYear()===y),nd=new Set(W.map(w=>dnum(w.start))).size;
+PAGES.year=({y})=>{const days=M.st.days,td=dnum(Date.now()),a=Math.floor(mFirst()/12),b=Math.floor(mNow()/12),W=M.w.filter(w=>new Date(w.start).getFullYear()===y),nd=new Set(W.map(w=>dnum(w.start))).size,dg=dayG(W);
   return bar('Whole year')+`<div class="wrap pb"><div class="mhead"><button class="ib" data-a="yrgo" data-v="-1" aria-label="Previous year" ${y<=a?'disabled':''}>${icon('back',24)}</button><h2>${y}</h2><button class="ib flipx" data-a="yrgo" data-v="1" aria-label="Next year" ${y>=b?'disabled':''}>${icon('back',24)}</button></div><p class="mut" style="text-align:center;margin-bottom:16px">Trained ${nd} days</p>
-  <div class="ymon">${Array.from({length:12},(_,m)=>{const k=y*12+m,out=k<mFirst()||k>mNow(),n=new Set(mStat(k).map(w=>dnum(w.start))).size;return `<button data-a="calopen" data-v="${k}" ${out?'disabled':''} aria-label="${mName(k)}, ${n} days"><span class="row"><b class="sp">${mName(k,{month:'short'})}</b><span class="num mut">${n||''}</span></span><span class="mini">${mCells(k,d=>`<i class="${days.has(d)?'x':''} ${d===td?'td':''}"></i>`)}</span></button>`}).join('')}</div></div>`};
+  <div class="ymon">${Array.from({length:12},(_,m)=>{const k=y*12+m,out=k<mFirst()||k>mNow(),n=new Set(mStat(k).map(w=>dnum(w.start))).size;return `<button data-a="calopen" data-v="${k}" ${out?'disabled':''} aria-label="${mName(k)}, ${n} days"><span class="row"><b class="sp">${mName(k,{month:'short'})}</b><span class="num mut">${n||''}</span></span><span class="mini">${mCells(k,d=>`<i class="${days.has(d)?'x g-'+dg.get(d):''} ${d===td?'td':''}"></i>`)}</span></button>`}).join('')}</div></div>`};
 A.yrgo=el=>{const p=top_();p.props.y+= +el.dataset.v;draw(p)};
 A.calopen=el=>{UI.cal=+el.dataset.v;close()};

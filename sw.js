@@ -1,6 +1,6 @@
 // Offline copy of the app. VERSION and CORE are written by tools/release.py: run it after every change, before you push.
-const VERSION='c95ad6b828';
-const CORE=["./","manifest.webmanifest","css/app.css","js/art.js","js/body.js","js/editor.js","js/figure.js","js/home.js","js/main.js","js/model.js","js/moves.js","js/onb.js","js/pal.js","js/recap.js","js/store.js","js/update.js","js/views.js","data/exercises.json","data/instructions.json","fonts/archivo.woff2","icons/apple-touch-icon.png","icons/icon-192.png","icons/icon-512.png","icons/icon.svg","img/t0.webp","img/t1.webp","img/t2.webp","img/t3.webp","img/t4.webp","img/t5.webp","img/t6.webp","img/t7.webp","img/t8.webp"];
+const VERSION='3c16dea39f';
+const CORE=["./","manifest.webmanifest","css/app.css","js/art.js","js/body.js","js/editor.js","js/figure.js","js/groups.js","js/home.js","js/main.js","js/model.js","js/moves.js","js/nav.js","js/onb.js","js/pal.js","js/recap.js","js/store.js","js/update.js","js/views.js","data/exercises.json","data/instructions.json","fonts/archivo.woff2","icons/apple-touch-icon.png","icons/icon-192.png","icons/icon-512.png","icons/icon.svg","img/t0.webp","img/t1.webp","img/t2.webp","img/t3.webp","img/t4.webp","img/t5.webp","img/t6.webp","img/t7.webp","img/t8.webp"];
 const NAME='lift-core-'+VERSION,IMG='lift-img-1';
 addEventListener('install',e=>e.waitUntil(caches.open(NAME).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'}))))));
 addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('lift-core-')&&k!==NAME)await caches.delete(k);await clients.claim()})()));

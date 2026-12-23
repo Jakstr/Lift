@@ -5,10 +5,10 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 /* pages */
 function open(name,props={}){
-  const el=document.createElement('section');el.className='page';el.dataset.name=name;const p={name,props,el,from:document.activeElement};UI.stack.push(p);$('#stack').append(el);draw(p);document.body.style.overflow='hidden';el.tabIndex=-1;el.focus({preventScroll:true});return p;
+  const el=document.createElement('section');el.className='page';el.dataset.name=name;const p={name,props,el,from:document.activeElement};UI.stack.push(p);$('#stack').append(el);if(SIDE.has(name))el.classList.add('side');draw(p);layers();document.body.style.overflow='hidden';el.tabIndex=-1;el.focus({preventScroll:true});return p;
 }
 function draw(p){const y=p.el.scrollTop;p.el.innerHTML=PAGES[p.name](p.props,p);p.el.scrollTop=y;const f=PAGES[p.name].after;if(f)f(p)}
-function close(){const p=UI.stack.pop();if(!p)return;p.el.classList.add('out');setTimeout(()=>p.el.remove(),calm()?0:190);if(p.props.onclose)p.props.onclose();if(!UI.stack.length)document.body.style.overflow='';refresh();if(p.from&&p.from.isConnected)p.from.focus({preventScroll:true})}
+function close(){const p=UI.stack.pop();if(!p)return;p.el.classList.add('out');setTimeout(()=>p.el.remove(),calm()?0:p.el.classList.contains('side')?270:190);layers();if(p.props.onclose)p.props.onclose();if(!UI.stack.length)document.body.style.overflow='';refresh();if(p.from&&p.from.isConnected)p.from.focus({preventScroll:true})}
 const top_=()=>UI.stack[UI.stack.length-1];
 const bar=(t,right='',cls='')=>`<div class="bar ${cls}"><button class="ib" data-a="close" aria-label="Back">${icon('back',26)}</button><h2>${t}</h2>${right}</div>`;
 // Redraw what is on screen, but never a page somebody is typing in.
@@ -24,8 +24,9 @@ const changed=()=>{derive();refresh()};
 
 /* sheets, questions, toasts */
 let sheetDone=null;
-function sheet(title,html){const s=$('#sheet');s.firstElementChild.innerHTML=`<div class="row" style="margin-bottom:8px"><h2 class="sp">${title}</h2><button class="ib" data-a="shut" aria-label="Close">${icon('close')}</button></div>${html}`;s.classList.remove('on');void s.offsetWidth;s.classList.add('on');s.firstElementChild.scrollTop=0}
-function shut(v){$('#sheet').classList.remove('on');const d=sheetDone;sheetDone=null;if(d)d(v)}
+function sheet(title,html){const s=$('#sheet');s.firstElementChild.innerHTML=`<div class="row" style="margin-bottom:8px"><h2 class="sp">${title}</h2><button class="ib" data-a="shut" aria-label="Close">${icon('close')}</button></div>${html}`;s.classList.remove('on','off');void s.offsetWidth;s.classList.add('on');s.firstElementChild.scrollTop=0}
+let offT=0;
+function shut(v){const s=$('#sheet');if(s.classList.contains('on')&&!calm()){s.classList.add('off');clearTimeout(offT);offT=setTimeout(()=>s.classList.remove('off'),210)}s.classList.remove('on');const d=sheetDone;sheetDone=null;if(d)d(v)}
 A.shut=()=>shut();
 function ask(title,text,opts){return new Promise(r=>{sheetDone=r;sheet(title,`<p class="mut" style="margin-bottom:16px">${text}</p><div style="display:grid;gap:10px">${opts.map(([l,v,c=''])=>`<button class="btn full ${c}" data-a="answer" data-v="${v}">${l}</button>`).join('')}</div>`)})}
 A.answer=el=>shut(el.dataset.v);
@@ -38,8 +39,8 @@ let AC=null;const wake=()=>{try{AC=AC||new (window.AudioContext||window.webkitAu
 function beep(seq=[[880,0],[880,.18],[1320,.36]]){if(!cfg().sound||!AC)return;try{for(const [f,t] of seq){const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+t;o.frequency.value=f;o.type='triangle';g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(.35,n+.01);g.gain.exponentialRampToValueAtTime(.001,n+.16);o.connect(g).connect(AC.destination);o.start(n);o.stop(n+.18)}}catch(e){}}
 
 /* ---------- shared pieces ---------- */
-const figure=x=>`<span class="th fig">${bodySvg(x.p.some(m=>['lats','upback','lowback','traps','reardelt','triceps','glutes','hams','calves','abductors'].includes(m))?'b':'f',exFill(x))}</span>`;
-const thumb=x=>x.m&&MOVES[x.m]?`<fig-pic class="th pic" data-m="${x.m}" data-p="${x.p.join(' ')}" data-s="${x.s.join(' ')}"></fig-pic>`:x.k==null?figure(x):`<span class="th" style="background-image:url(img/t${x.k/100|0}.webp);background-position:${(x.k%10)/9*100}% ${((x.k%100)/10|0)/9*100}%"></span>`;
+const figure=x=>`<span class="th fig g-${exGroup(x)}">${bodySvg(x.p.some(m=>['lats','upback','lowback','traps','reardelt','triceps','glutes','hams','calves','abductors'].includes(m))?'b':'f',exFill(x))}</span>`;
+const thumb=x=>x.m&&MOVES[x.m]?`<fig-pic class="th pic g-${exGroup(x)}" data-g="${exGroup(x)}" data-m="${x.m}" data-p="${x.p.join(' ')}" data-s="${x.s.join(' ')}"></fig-pic>`:x.k==null?figure(x):`<span class="th duo g-${exGroup(x)}" style="background-image:url(img/t${x.k/100|0}.webp);background-position:${(x.k%10)/9*100}% ${((x.k%100)/10|0)/9*100}%"></span>`;
 const setText=(x,s)=>x.t==='w'?`${s.w?kgT(s.w):'0 '+cfg().unit} × ${s.r||0}`:x.t==='b'?(s.w?`+${kgT(s.w)} × ${s.r||0}`:`${s.r||0} reps`):x.t==='a'?`−${kgT(s.w||0)} × ${s.r||0}`:x.t==='r'?`${s.r||0} reps`:x.t==='t'?secT(s.t):`${s.d?fx(s.d)+' km':''}${s.d&&s.t?' in ':''}${s.t?secT(s.t):''}`;
 const bestText=(x,k,v)=>k==='e1'?(x.t==='w'?kgT(v,1):kgT(v,1)+' incl. body'):k==='w'||k==='sv'?kgT(v,1):x.t==='r'?v+' reps':x.t==='t'?secT(v):fx(v)+' km';
 const hitList=(h,n=6)=>{const a=Object.entries(h).sort((a,b)=>b[1].plan-a[1].plan).slice(0,n);return a.length?`<ul class="hl">${a.map(([m,v])=>`<li><span>${MUS[m]}</span><span class="num">${v.done?fx(v.done,1)+'/':''}${fx(v.plan,1)}</span><i style="--p:${v.plan?v.done/v.plan*100:0}%"></i></li>`).join('')}</ul>`:'<p class="mut" style="font-size:15px">Add an exercise and the muscles it hits light up here.</p>'};

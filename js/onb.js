@@ -28,7 +28,7 @@ let obT=0;
 PAGES.intro.after=p=>{
   clearInterval(obT);const k=OSTEPS[OB.i],st=$('.stage',p.el);
   if(st){if(p.stage&&p.sk===k){st.replaceWith(p.stage)}else{p.stage=st;p.sk=k;const hello=k==='hello',L=['deadlift','bench_db','pullup','squat','curl_db'],P=[['hams','glutes','lowback'],['chest'],['lats'],['quads','glutes'],['biceps']];let i=0;
-    const go=()=>Figure.play(p.stage,MOVES[hello?L[i]:k==='colours'?'curl_db':'squat_db'],{female:OB.d.sex==='f',p:hello?P[i]:k==='colours'?['biceps']:['quads','glutes'],s:[]}).catch(()=>{if(p.stage.isConnected)p.stage.innerHTML=bodies(recFill)});go();
+    Figure.skin(SKIN);const go=()=>Figure.play(p.stage,MOVES[hello?L[i]:k==='colours'?'curl_db':'squat_db'],{female:OB.d.sex==='f',p:hello?P[i]:k==='colours'?['biceps']:['quads','glutes'],s:[]}).catch(()=>{if(p.stage.isConnected)p.stage.innerHTML=bodies(recFill)});go();
     if(hello)obT=setInterval(()=>{if(OSTEPS[OB.i]!=='hello'||!p.el.isConnected)return clearInterval(obT);i=(i+1)%5;go()},6000)}}
   if(k==='rank'&&!calm()&&OB.d.rk<8)obT=setInterval(()=>{if(OSTEPS[OB.i]!=='rank'||!p.el.isConnected||OB.d.rk>=8)return clearInterval(obT);OB.d.rk++;draw(p)},480);
 };
