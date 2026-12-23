@@ -41,7 +41,7 @@ function wkLine(a,b){ // one honest sentence about the week
   const k=Math.round((a.vol/b.vol-1)*100);return Math.abs(k)<4?'About as much as the week before.':k>0?`${k}% more than the week before.`:`${-k}% less than the week before.`;
 }
 PAGES.week=({w},pg)=>{
-  const a=wkOf(w),b=wkOf(w-1),g=mainOf(a.mus)||'Cardio',s0=weekStart(w),dg=dayG(a.L),first=M.w.length?wnum(dnum(M.w[0].start)):w,now=thisWk();pg.strip=()=>GC[g].f;
+  const a=wkOf(w),b=wkOf(w-1),g=mainOf(a.mus)||'Cardio',s0=weekStart(w),dg=dayG(a.L),first=M.w.length?wnum(dnum(M.w[0].start)):w,now=thisWk();pg.strip=()=>GC[g].strip;
   const recs=a.L.flatMap(q=>[...new Set(q.$.prs.map(p=>p.x))].map(x=>({x:exOf(x),p:q.$.prs.find(p=>p.x===x&&p.k==='e1')||q.$.prs.find(p=>p.x===x)}))),ups=a.L.flatMap(q=>q.$.ups.filter(u=>u.from>=0)),seenX=new Set(),rec=recs.reverse().filter(r=>!seenX.has(r.x.i)&&seenX.add(r.x.i)).slice(0,5),t=toU(a.vol)>=1e4&&cfg().unit==='kg';
   const vs=(x,y,f)=>{const d=x-y;return b.L.length?`<em class="${d>0?'up':''}">${d?(d>0?'+':'−')+f(Math.abs(d)):'Same as before'}</em>`:''};
   return bar(w===now?'This week':w===now-1?'Last week':'Week in review',`<button class="ib" data-a="wkgo" data-v="-1" aria-label="Week before" ${w<=first?'disabled':''}>${icon('back',22)}</button><button class="ib flipx" data-a="wkgo" data-v="1" aria-label="Week after" ${w>=now?'disabled':''}>${icon('back',22)}</button>`,'on-field g-'+g)+`<div class="field g-${g} wkf"><div class="wrap"><p class="mut b">${wkSpan(w)}</p>

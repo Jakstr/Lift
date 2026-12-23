@@ -1,6 +1,6 @@
 // Moving around: the marker in the bottom bar, tabs that slide the way you go, pages that come in from the side,
 // and a swipe from the left edge to go back.
-const NAVC={home:'#FF8A70',ex:'#6BAEFF',ranks:'#FFCB47',prog:'#4AD9A7'};
+const NAVC={home:'var(--go)',ex:'#6BAEFF',ranks:'#FFCB47',prog:'#4AD9A7'};
 const SIDE=new Set(['exercise','settings','history','programs','workout','import','year','suggest','week']);
 let enterT=0;
 function setTab(t){
@@ -12,7 +12,7 @@ const leaveOff=()=>$('#view').classList.remove('enter','fromL','fromR');
 // What lies under a side page moves a little to the left, and the colour behind the clock follows what is on top.
 function layers(){
   const s=UI.stack,side=i=>!!s[i]&&SIDE.has(s[i].name);$('#view').classList.toggle('behind',side(0));s.forEach((p,i)=>p.el.classList.toggle('behind',side(i+1)));
-  const t=s[s.length-1],o=t?null:UI.tab==='ranks'&&tierLook(M.st.overall),c=t?t.strip&&t.strip():o&&o.f;
+  const t=s[s.length-1],o=t?null:UI.tab==='ranks'&&tierLook(M.st.overall),c=t?t.strip&&t.strip():o&&o.strip;
   if(c)document.body.style.setProperty('--strip',c);else document.body.style.removeProperty('--strip');
 }
 (()=>{
