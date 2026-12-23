@@ -6,6 +6,7 @@ A gym workout tracker for the phone. Log sets live or from a plan, see which mus
 - Records, 1RM, rank per exercise and overall, XP and badges
 - Streak that allows days off, optional weekly goal
 - Suggested workout from the muscles that have rested the longest, and a heads up when a lift stands still
+- Every set measured against last time, a balance check between muscle groups, and a week in review
 - Plate calculator, warm-up sets, rest timer, body weight and goals
 - Import from Liftoff, Strong and Hevy
 - Works without a connection once it has been opened

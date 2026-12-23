@@ -79,13 +79,13 @@ function exBlock(o,i,mode){
   return `<div class="exb ${e.ss?'ss':''}" style="${e.ss?`--ssc:${SSC[ssi%4]}`:''}" data-i="${i}"><div class="wrap"><div class="row"><button class="row sp" data-a="exinfo" data-x="${esc(x.i)}">${thumb(x)}<span class="nm sp">${esc(x.n)}</span></button><button class="ib" data-a="exmenu" aria-label="Options for ${esc(x.n)}">${icon('dots')}</button></div>
   ${e.note!=null?`<textarea class="in" style="min-height:48px;margin-top:8px" rows="1" data-f="note" id="n-${i}" placeholder="Note for this exercise" aria-label="Note">${esc(e.note)}</textarea>`:''}
   <div style="margin-top:8px"><div class="sr h ${c.length<2?'one':''} ${mode==='template'?'tp':''}"><span>Set</span><span>${mode==='template'?'':'Last time'}</span>${c.map(k=>`<span>${k[1]}</span>`).join('')}<span></span></div><div class="sets">${e.sets.map((s,j)=>setRow(o,i,j,mode)).join('')}</div></div>
-  <div class="tools"><button class="btn sm" data-a="addset">${icon('plus',18)}Add set</button>${mode==='active'?aim(o,e,x):''}${plates?`<button class="btn sm ico" data-a="platecalc" aria-label="Plates per side">${icon('bar',22)}</button>`:''}</div></div></div>`;
+  <div class="tools"><button class="btn sm" data-a="addset">${icon('plus',18)}Add set</button>${mode==='active'?aim(o,e,x)+vsChip(versus(o,i)):''}${plates?`<button class="btn sm ico" data-a="platecalc" aria-label="Plates per side">${icon('bar',22)}</button>`:''}</div></div></div>`;
 }
 const fieldPart=o=>bodies(hitFill(hits(o.ex)),1);
 PAGES.editor=({mode})=>{
   const o=W(mode);if(!o)return bar('Workout')+'<div class="wrap"><p class="mut">This workout is finished.</p></div>';
   const act=mode==='active',tp=mode==='template';
-  return `<div class="bar on-field"><button class="ib" data-a="edclose" aria-label="${act?'Minimise':'Close'}">${icon(act?'down':'close',26)}</button><h2 class="num" ${act?'id="clock"':''}>${act?secT((Date.now()-o.start)/1000):tp?(o.id?'Edit plan':'New plan'):'Edit workout'}</h2><button class="btn go sm" data-a="${act?'finish':'edsave'}">${act?'Finish':'Save'}</button></div>
+  return `<div class="bar on-field"><button class="ib" data-a="edclose" aria-label="${act?'Minimise':'Close'}">${icon(act?'down':'close',26)}</button><h2 class="num" ${act?'id="clock"':''}>${act?secT((Date.now()-o.start)/1000):tp?(o.id?'Edit plan':'New plan'):'Edit workout'}</h2>${act?`<span id="vs">${vsChip(versus(o))}</span>`:''}<button class="btn go sm" data-a="${act?'finish':'edsave'}">${act?'Finish':'Save'}</button></div>
   <div class="field wfield"><div class="wrap"><input class="title" id="wname" data-f="name" value="${esc(o.name)}" placeholder="${tp?'Name this plan':'Workout name'}" aria-label="Name" autocomplete="off">
   ${mode==='edit'?`<div class="two" style="margin:4px 0 10px;color:var(--ink)"><input class="in" type="datetime-local" id="wdate" data-f="start" value="${localISO(o.start)}" aria-label="Started"><input class="in" style="width:96px" inputmode="numeric" id="wdur" data-f="dur" value="${Math.round((o.end-o.start)/6e4)}" aria-label="Minutes"></div>`:''}${!tp&&gyms().length?`<button class="gymb" data-a="gym">${icon('pin',18)}${esc(gymName(o.gym)||'Choose gym')}</button>`:''}<div id="wf">${fieldPart(o)}</div></div></div>
   <div id="exs">${o.ex.map((e,i)=>exBlock(o,i,mode)).join('')}</div>
@@ -97,7 +97,7 @@ PAGES.editor=({mode})=>{
 const localISO=t=>{const d=new Date(t-new Date(t).getTimezoneOffset()*6e4);return d.toISOString().slice(0,16)};
 const edPage=()=>[...UI.stack].reverse().find(p=>p.name==='editor');
 const ctx=el=>{const p=edPage(),m=p.props.mode,r=el.closest('[data-i]');return{p,m,o:W(m),i:r?+r.dataset.i:UI.menuI,j:el.closest('[data-j]')?+el.closest('[data-j]').dataset.j:null}};
-const redrawEx=(c)=>{const b=$(`.exb[data-i="${c.i}"]`,c.p.el);if(b)b.outerHTML=exBlock(c.o,c.i,c.m);redrawField(c);keep(c.m)};
+const redrawEx=(c)=>{const b=$(`.exb[data-i="${c.i}"]`,c.p.el);if(b)b.outerHTML=exBlock(c.o,c.i,c.m);redrawField(c);drawVs(c);keep(c.m)};
 const redrawField=c=>{const h=hits(c.o.ex),f=$('#wf',c.p.el);if(!f)return;paintBody($('.bodies',f),hitFill(h))};
 const redrawAll=c=>{draw(c.p);keep(c.m)};
 

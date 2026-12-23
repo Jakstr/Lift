@@ -109,7 +109,8 @@ function planTarget(id,h,top){
 
 /* ---------- notices on the front page ---------- */
 const backupDue=()=>{if(!M.w.length||Date.now()<(+Store.ls.get('bkwait')||0))return false;const t=+Store.ls.get('backup');return !t||Date.now()-t>14*DAY&&M.w[M.w.length-1].start>t};
-const notices=()=>`${Update.ready?`<div class="note g-Back"><span>${icon('refresh',26)}</span><p><b>New version ready</b></p><button class="btn sm" data-a="update">Update</button></div>`:''}${backupDue()?`<div class="note g-Shoulders"><span>${icon('copy',26)}</span><p><b>Back up your workouts</b><small>${backupText()}</small></p><button class="btn sm" data-a="backup">Back up</button><button class="ib" data-a="bkwait" aria-label="Remind me in three days">${icon('close',20)}</button></div>`:''}`;
+// at most two at a time, the most important first
+const notices=()=>[Update.ready?`<div class="note g-Back"><span>${icon('refresh',26)}</span><p><b>New version ready</b></p><button class="btn sm" data-a="update">Update</button></div>`:'',wkNote(),backupDue()?`<div class="note g-Shoulders"><span>${icon('copy',26)}</span><p><b>Back up your workouts</b><small>${backupText()}</small></p><button class="btn sm" data-a="backup">Back up</button><button class="ib" data-a="bkwait" aria-label="Remind me in three days">${icon('close',20)}</button></div>`:'',balNote()].filter(Boolean).slice(0,2).join('');
 A.bkwait=()=>{Store.ls.set('bkwait',Date.now()+3*DAY);refresh();say('Asking again in three days')};
 A.update=el=>{el.disabled=true;el.textContent='Updating';Update.apply()};
 const buildText=()=>{const d=new Date(BUILD.at);return isNaN(d)?'':`From ${d.toLocaleDateString('en-GB',{day:'numeric',month:'long'})}, ${d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}`};

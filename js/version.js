@@ -1,7 +1,6 @@
 // news is written by hand and shown once after an update. at is stamped by tools/release.py.
-const BUILD={at:'2026-12-23T19:56+01:00',news:[
-  'Suggested workout: put together from the muscles that have rested the longest, with target weights.',
-  'Stuck lifts: a heads up when a lift has stood still for weeks, and ways to get it moving.',
-  'A reminder when your backup is more than two weeks old.',
-  'New versions wait for you to press Update, on the front page or in Settings.'
+const BUILD={at:'2026-12-23T20:00+01:00',news:[
+  'Against last time: while you train, the top bar shows how many kilos you are ahead of or behind the same sets last time.',
+  'Balance: push against pull, upper body against legs, and front against back of the thighs. You find it under Progress.',
+  'Week in review: a card on the front page every Monday, with records, time and what you trained.'
 ]};
