@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lift</title>
+<meta name="description" content="Gym workout tracker. Everything is saved on your own device.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14493D">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lift">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<main id="view"><div class="field hero"><div class="wrap"><h1>Lift</h1><p class="mut">Loading your training</p></div></div></main>
+<div id="resume"></div>
+<nav id="nav" aria-label="Main"></nav>
+<div id="stack"></div>
+<div id="sheet" role="dialog" aria-modal="true"><div></div></div>
+<input type="file" id="rfile" accept=".json,application/json" hidden>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="js/body.js"></script>
+<script src="js/store.js"></script>
+<script src="js/model.js"></script>
+<script src="js/art.js"></script>
+<script src="js/moves.js"></script>
+<script src="js/figure.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/pal.js"></script>
+<script src="js/views.js"></script>
+<script src="js/recap.js"></script>
+<script src="js/home.js"></script>
+<script src="js/onb.js"></script>
+<script src="js/update.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
