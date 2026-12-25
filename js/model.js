@@ -126,15 +126,27 @@ function derive(){
 }
 function levelOf(xp){let l=1,need=200,left=xp;while(left>=need){left-=need;l++;need=200+(l-1)*50}return{l,left,need}}
 const goalFor=(c,wk)=>{const g=c.goalLog||[];let v=g.length?g[0].goal:c.goal;for(const e of g)if(e.from<=wk)v=e.goal;return v};
+// A pause for illness or travel freezes the streak. Training ends it, and there are only so many days a year.
+const PAUSE=21;
+function pauses(days,today){
+  const set=new Set(),used={},yr=d=>dayDate(d).getFullYear();let open=null;
+  for(const p of Store.list('pauses').sort((a,b)=>a.a-b.a)){
+    let end=p.b??Math.max(today,p.a),live=p.b==null,full=false;for(const d of days.keys())if(d>=p.a&&d<=end){end=d-1;live=false}
+    for(let d=p.a;d<=end;d++){if(set.has(d))continue;const y=yr(d);if((used[y]||0)>=PAUSE){full=true;break}if(d<=today)used[y]=(used[y]||0)+1;set.add(d)}
+    if(live&&!full)open=p;
+  }
+  return{set,open,left:PAUSE-(used[yr(today)]||0)};
+}
 function streaks(days,weeks,c){
   const today=dnum(Date.now()),wk=wnum(today),cnt=w=>weeks.has(w)?weeks.get(w).days.size:0,goal=goalFor(c,wk),done=cnt(wk);
   let week=done>=goal?1:0;for(let w=wk-1;cnt(w)>=goalFor(c,w);w--)week++;
   let bestW=0,run=0;const ks=[...weeks.keys()];if(ks.length)for(let w=Math.min(...ks);w<=wk;w++){if(cnt(w)>=goalFor(c,w)){run++;bestW=Math.max(bestW,run)}else if(w!==wk)run=0}
   // every training day adds one. Up to `rest` days off in between are fine, one more and it is gone.
+  const P=pauses(days,today),offs=(a,b)=>{let n=0;for(let d=a+1;d<b;d++)if(!P.set.has(d))n++;return n};
   const ds=[...days.keys()].sort((a,b)=>a-b),mx=c.rest;let run2=0,bestD=0,day=0,left=mx,by=null,from=null;
-  ds.forEach((d,i)=>{run2=i&&d-ds[i-1]-1<=mx?run2+1:1;bestD=Math.max(bestD,run2)});
-  if(ds.length){const L=ds[ds.length-1],gap=Math.max(0,today-L-1);if(gap<=mx){day=run2;from=ds[ds.length-run2];left=mx-gap;by=L+mx+1}}
-  return{goal,done,week,bestW,day,bestD,left,by,from,today,trained:days.has(today)};
+  ds.forEach((d,i)=>{run2=i&&(d-ds[i-1]-1<=mx||P.set.size&&offs(ds[i-1],d)<=mx)?run2+1:1;bestD=Math.max(bestD,run2)});
+  if(ds.length){const L=ds[ds.length-1],gap=offs(L,today);if(gap<=mx){day=run2;from=ds[ds.length-run2];left=mx-gap;if(!P.open){by=L;for(let n=0;n<=mx;)if(!P.set.has(++by))n++}}}
+  return{goal,done,week,bestW,day,bestD,left,by,from,today,trained:days.has(today),paused:day?P.open:null,off:P.set,pauseLeft:P.left};
 }
 function badges(){
   const s=M.st,w=M.w,b1=n=>((s.exs[n]||{best:{}}).best.w||{v:0}).v,maxW=ids=>Math.max(0,...ids.map(b1)),hr=t=>new Date(t).getHours();
