@@ -123,7 +123,7 @@ function derive(){
   for(const g of Store.list('game'))xp+=g.xp||0;
   // ranks
   const ranked=Object.keys(exs).filter(i=>exs[i].score>0).map(i=>({x:exOf(i),score:exs[i].score,rank:rankOf(exs[i].score)})).sort((a,b)=>b.score-a.score);
-  const per={},top=[];for(const r of ranked){if(!r.x.s.length)continue;const g=groupOf(r.x.p[0])||'Other';if((per[g]=per[g]||0)<2&&top.length<5){per[g]++;top.push(r)}}
+  const per={},top=[];for(const r of ranked){if(!r.x.s.length||r.x.iso)continue;const g=groupOf(r.x.p[0])||'Other';if((per[g]=per[g]||0)<2&&top.length<5){per[g]++;top.push(r)}}
   const mr={};for(const r of ranked)for(const m of r.x.p)(mr[m]=mr[m]||[]).push(r.rank.rp);
   const musRank={};for(const m in mr){const a=mr[m].slice(0,3);musRank[m]=rankRP(a.reduce((x,y)=>x+y,0)/a.length)}
   const overall=top.length===5?rankRP(top.reduce((a,r)=>a+r.rank.rp,0)/5):null;
