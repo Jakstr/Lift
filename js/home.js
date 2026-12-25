@@ -24,14 +24,14 @@ function quests(){
   const low=['chest','lats','upback','delts','biceps','triceps','quads','hams','glutes','calves','abs'].sort((a,b)=>(sum[a]||0)-(sum[b]||0))[0],goal=Math.max(4,Math.min(10,Math.round((sum[low]||0)/4*1.5)+2));
   const st=M.st.exs,sc={};for(const i in st)sc[i]=Math.max(0,...st[i].h.filter(h=>h.t<from).map(h=>scoreOf(exOf(i),h.v,M.bw,cfg().sex)));
   const up=near(st,i=>sc[i],from).find(o=>o.x.t!=='d'&&climb(o.x,o.s,o.r.next));
-  if(up){const n=rankOf(st[up.x.i].score);Q.push({x:up.x,a:'exercise',t:`Rank up ${up.x.n.replace(/ \(.*/,'')}`,s:climb(up.x,up.s,up.r.next),v:n&&n.step>up.r.step?1:0,g:1})}
-  Q.push({m:low,a:'muscle',t:`${goal} sets for ${MUS[low].toLowerCase()}`,v:Math.min(goal,now[low]||0),g:goal});
+  if(up){const n=rankOf(st[up.x.i].score);Q.push({id:'up',x:up.x,a:'exercise',t:`Rank up ${up.x.n.replace(/ \(.*/,'')}`,s:climb(up.x,up.s,up.r.next),v:n&&n.step>up.r.step?1:0,g:1})}
+  Q.push({id:'mus',m:low,a:'muscle',t:`${goal} sets for ${MUS[low].toLowerCase()}`,v:Math.min(goal,now[low]||0),g:goal});
   const gone=Object.keys(st).filter(i=>{const h=st[i].h.filter(q=>q.t<from);return h.length>=8&&exOf(i).c!=='cardio'&&from-h[h.length-1].t>45*DAY}).sort((a,b)=>st[b].n-st[a].n),pick=gone.length?exOf(gone[wk%gone.length]):null;
-  if(pick)Q.push({x:pick,a:'exercise',t:`Bring back ${pick.n.replace(/ \(.*/,'')}`,v:st[pick.i].last>=from?1:0,g:1});
-  else{const c=M.all.filter(x=>x.m&&!x.z&&x.c==='strength'&&x.p.includes(low)&&!(st[x.i]&&st[x.i].h[0].t<from)),x=c[wk%Math.max(1,c.length)];if(x)Q.push({x,a:'exercise',t:`Try ${x.n.replace(/ \(.*/,'')}`,v:st[x.i]?1:0,g:1})}
+  if(pick)Q.push({id:'new',x:pick,a:'exercise',t:`Bring back ${pick.n.replace(/ \(.*/,'')}`,v:st[pick.i].last>=from?1:0,g:1});
+  else{const c=M.all.filter(x=>x.m&&!x.z&&x.c==='strength'&&x.p.includes(low)&&!(st[x.i]&&st[x.i].h[0].t<from)),x=c[wk%Math.max(1,c.length)];if(x)Q.push({id:'new',x,a:'exercise',t:`Try ${x.n.replace(/ \(.*/,'')}`,v:st[x.i]?1:0,g:1})}
   return Q;
 }
-const questPart=()=>{const q=quests();if(!q.length)return'';const n=q.filter(o=>o.v>=o.g).length;return `<section class="s"><div class="wrap">${secH('Quests this week',`<b class="num mut">${n}/${q.length}</b>`)}${q.map(o=>{const ok=o.v>=o.g;return `<button class="li qst g-${o.x?exGroup(o.x):groupOf(o.m)} ${ok?'done':''}" data-a="${o.a}" ${o.x?`data-x="${esc(o.x.i)}"`:`data-m="${o.m}"`}>${o.x?thumb(o.x):`<span class="th fig g-${groupOf(o.m)}">${bodySvg(['lats','upback','triceps','glutes','hams','calves'].includes(o.m)?'b':'f',m=>m===o.m?heat(0):null)}</span>`}<span class="t"><b>${esc(o.t)}</b><small>${ok?'Done':o.s?esc(o.s):o.g>1?`${fx(o.v,1)} of ${o.g}`:'One set is enough'}</small></span><span class="qr" style="--p:${Math.min(100,o.v/o.g*100)}%">${ok?icon('check',20):''}</span></button>`}).join('')}</div></section>`};
+const questPart=()=>{const q=quests();if(!q.length)return'';const n=q.filter(o=>o.v>=o.g).length;return `<section class="s"><div class="wrap">${secH('Quests this week',`<b class="num mut">${n}/${q.length}</b>`)}${chestRow(q)}${q.map(o=>{const ok=o.v>=o.g;return `<button class="li qst g-${o.x?exGroup(o.x):groupOf(o.m)} ${ok?'done':''}" data-a="${o.a}" ${o.x?`data-x="${esc(o.x.i)}"`:`data-m="${o.m}"`}>${o.x?thumb(o.x):`<span class="th fig g-${groupOf(o.m)}">${bodySvg(['lats','upback','triceps','glutes','hams','calves'].includes(o.m)?'b':'f',m=>m===o.m?heat(0):null)}</span>`}<span class="t"><b>${esc(o.t)}</b><small>${ok?'Done, +'+QXP+' XP':o.s?esc(o.s):o.g>1?`${fx(o.v,1)} of ${o.g}`:'One set is enough'}</small></span><span class="qr" style="--p:${Math.min(100,o.v/o.g*100)}%">${ok?icon('check',20):''}</span></button>`}).join('')}</div></section>`};
 
 /* small numbers */
 const spark=(a,lab)=>{const mx=Math.max(1,...a);return `<span class="spark" role="img" aria-label="${lab}">${a.map((v,i)=>`<i class="${i===a.length-1?'on':''}" style="--h:${Math.max(4,v/mx*100)}%"></i>`).join('')}</span>`};

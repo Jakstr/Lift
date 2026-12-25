@@ -126,7 +126,7 @@ A.tick=el=>{
   if(!(x.t==='d'?s.d||s.t:x.t==='t'?s.t:x.t==='w'?s.r&&s.w!=null:s.r)){row.classList.remove('shake');void row.offsetWidth;row.classList.add('shake');const i=$(`input[data-f="${x.t==='d'?'d':x.t==='t'?'t':x.t==='w'&&s.w==null?'w':'r'}"]`,row);i&&i.focus();return}
   s.ok=true;if(document.activeElement&&document.activeElement.closest('.sr'))document.activeElement.blur();
   if(c.m==='active'&&s.k!=='w')livePR(c,x,e,s);
-  redrawEx(c);const nr=$(`.exb[data-i="${c.i}"] .sr[data-j="${c.j}"]`,c.p.el);nr&&nr.classList.add('pop');
+  redrawEx(c);const nr=$(`.exb[data-i="${c.i}"] .sr[data-j="${c.j}"]`,c.p.el);nr&&nr.classList.add('pop');if(nr&&c.m==='active'){const b=$('[data-a=tick]',nr).getBoundingClientRect();flecks(b.x+b.width/2,b.y+b.height/2,14)}
   if(c.m!=='active')return;
   const nx=c.o.ex[c.i+1];
   if(e.ss&&nx&&nx.ss===e.ss&&nx.sets.some(q=>!q.ok)){$(`.exb[data-i="${c.i+1}"]`,c.p.el)?.scrollIntoView({behavior:calm()?'auto':'smooth',block:'center'});return}
@@ -188,8 +188,8 @@ A.finish=async()=>{
   if(!ex.length){const a=await ask('No sets are ticked off','Tick the sets you have done, or discard this workout.',[['Keep going','no','go'],['Discard workout','yes','bad']]);if(a==='yes')dropCur();return}
   if(left){const a=await ask('Finish workout?',`${left} ${left===1?'set is':'sets are'} not ticked off and will be left out.`,[['Finish','yes','go'],['Keep going','no']]);if(a!=='yes')return}
   let end=Date.now();if(end-o.start>4*36e5){const a=await ask('Did you forget to stop?',`The clock says ${durT(end-o.start)}.`,[['Save as 60 minutes','60','go'],['Keep the full time','all']]);if(!a)return;if(a==='60')end=o.start+36e5}
+  const before={lvl:M.st.level.l,badges:M.st.badges.filter(b=>b.ok).map(b=>b.n),overall:M.st.overall,game:snapGame()};
   const id='w'+o.start.toString(36);Store.put(monthId(o.start),id,{name:!o.name.trim()||o.name===o.auto?dayName(ex):o.name.trim(),start:o.start,end,...(o.gym?{gym:o.gym}:{}),note:o.note||'',tpl:o.tpl||null,ex});
-  const before={lvl:M.st.level.l,badges:M.st.badges.filter(b=>b.ok).map(b=>b.n),overall:M.st.overall};
   Store.del('active','cur');UI.cur=null;if(lock)lock.release().catch(()=>{});derive();
   const p=UI.stack.pop();p.el.remove();renderNav();open('summary',{id,before,fresh:1});renderTab();
 };

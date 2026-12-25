@@ -89,19 +89,23 @@ function derive(){
   M.bw=bwL.length?bwL[bwL.length-1].v:bw0;M.bwKnown=bwL.length>0||!!c.bw;M.bwL=bwL;
   M.w=Store.ids().filter(i=>i.startsWith('w-')).flatMap(i=>Store.list(i)).filter(w=>w.start&&w.ex).sort((a,b)=>a.start-b.start);
   const exs={},days=new Map(),weeks=new Map(),mus={};let xp=0,vol=0,prs=0,setsN=0,mins=0;
+  // how long the streak was on each day, for the bonus
+  const td=[...new Set(M.w.map(w=>dnum(w.start)))].sort((a,b)=>a-b),dm=new Map(td.map(d=>[d,1])),PS=pauses(dm,dnum(Date.now())).set,run=new Map();td.forEach((d,i)=>{let g=99;if(i){g=0;for(let q=td[i-1]+1;q<d;q++)if(!PS.has(q))g++}run.set(d,g<=c.rest?run.get(td[i-1])+1:1)});
   M.w.forEach((w,wi)=>{
-    const bw=bwAt(w.start),d=dnum(w.start),wk=wnum(d),info=w.$={vol:0,sets:0,reps:0,prs:[],ups:[],mus:{},dist:0};
+    const bw=bwAt(w.start),d=dnum(w.start),wk=wnum(d),info=w.$={vol:0,sets:0,reps:0,prs:[],ups:[],mus:{},dist:0,dmg:0,crit:0};
+    let hitN=0;
     for(const e of w.ex){
       const x=exOf(e.x),sets=e.sets.filter(s=>s.k!=='w');if(!sets.length)continue;
       const st=exs[x.i]||(exs[x.i]={n:0,h:[],best:{},score:0,last:0});
       const b={w:0,v:0,vol:0,r:0,sv:0};
-      for(const s of sets){const v=valOf(x,s,bw);b.w=Math.max(b.w,'wb'.includes(x.t)?(s.w||0):0);if(v>b.v){b.v=v;b.s=s}b.sv=Math.max(b.sv,setVol(x,s,bw));b.vol+=setVol(x,s,bw);b.r=Math.max(b.r,s.r||0);info.reps+=s.r||0;info.dist+=s.d||0}
+      for(const s of sets){const v=valOf(x,s,bw);b.w=Math.max(b.w,'wb'.includes(x.t)?(s.w||0):0);if(v>b.v){b.v=v;b.s=s}b.sv=Math.max(b.sv,setVol(x,s,bw));b.vol+=setVol(x,s,bw);if(++hitN<=SETCAP)b.hit=(b.hit||0)+(setVol(x,s,bw)||(x.t==='r'?(s.r||0)*bw*.6:x.t==='t'?(s.t||0)*bw*.1:x.t==='d'?(s.d||0)*250:0));b.r=Math.max(b.r,s.r||0);info.reps+=s.r||0;info.dist+=s.d||0}
       info.vol+=b.vol;info.sets+=sets.length;
       for(const m of x.p){info.mus[m]=(info.mus[m]||0)+sets.length}
       for(const m of x.s){info.mus[m]=(info.mus[m]||0)+sets.length*.5}
       const pr=(k,val,label)=>{if(val>0){const o=st.best[k];if(o&&st.n&&val>o.v+1e-6)info.prs.push({x:x.i,k,label,v:val,old:o.v,s:b.s});if(!o||val>o.v)st.best[k]={v:val,t:w.start,s:b.s}}};
       if('wba'.includes(x.t)){pr('e1',b.v,'Best 1RM');if(x.t!=='a')pr('w',b.w,'Heaviest weight');pr('sv',b.sv,'Best set volume')}
       else pr('v',b.v,x.t==='r'?'Most reps':x.t==='t'?'Longest time':'Longest distance');
+      info.dmg+=b.hit||0;if(info.prs.some(p=>p.x===x.i))info.crit+=b.hit||0;
       const sc=scoreOf(x,b.v,bw,c.sex);
       if(sc>st.score){const a=rankOf(st.score),n=rankOf(sc);if(st.n&&a&&n.step>a.step)info.ups.push({x:x.i,from:a.step,to:n.step});else if(!a)info.ups.push({x:x.i,from:-1,to:n.step});st.score=sc}
       st.n++;st.last=w.start;st.h.push({g:w.gym,t:w.start,id:w.id,v:b.v,w:b.w,vol:b.vol,r:b.r,s:b.s,sets,b:sets});
@@ -109,12 +113,14 @@ function derive(){
     for(const m in info.mus){const o=mus[m]||(mus[m]={last:0,lastP:0});if(info.mus[m]>=1)o.last=w.start}
     const prEx=new Set(info.prs.map(p=>p.x)).size;info.prEx=prEx;prs+=prEx;
     const ups=info.ups.reduce((a,u)=>a+(u.from<0?1:u.to-u.from),0);
-    info.xp=100+info.sets*6+Math.min(120,Math.floor(info.vol/200))+Math.min(120,Math.round(info.dist*8))+prEx*30+Math.min(150,ups*25);
-    info.xp0=xp;xp+=info.xp;vol+=info.vol;setsN+=info.sets;info.no=wi+1;
+    info.xp=100+(d<GAME0?info.sets:Math.min(SETCAP,info.sets))*6+Math.min(120,Math.floor(info.vol/200))+Math.min(120,Math.round(info.dist*8))+prEx*30+Math.min(150,ups*25);
+    info.bonus=d<GAME0?0:Math.round(info.xp*Math.min(25,run.get(d))/100);info.xp+=info.bonus;
+    xp+=info.xp;vol+=info.vol;setsN+=info.sets;info.no=wi+1;
     const mm=w.end?Math.min(300,(w.end-w.start)/6e4):0;mins+=mm;
     days.set(d,(days.get(d)||0)+1);
     const W=weeks.get(wk)||{n:0,xp:0,vol:0,sets:0,mus:{},days:new Set()};W.n++;W.xp+=info.xp;W.vol+=info.vol;W.sets+=info.sets;W.days.add(d);for(const m in info.mus)W.mus[m]=(W.mus[m]||0)+info.mus[m];weeks.set(wk,W);
   });
+  for(const g of Store.list('game'))xp+=g.xp||0;
   // ranks
   const ranked=Object.keys(exs).filter(i=>exs[i].score>0).map(i=>({x:exOf(i),score:exs[i].score,rank:rankOf(exs[i].score)})).sort((a,b)=>b.score-a.score);
   const per={},top=[];for(const r of ranked){if(!r.x.s.length)continue;const g=groupOf(r.x.p[0])||'Other';if((per[g]=per[g]||0)<2&&top.length<5){per[g]++;top.push(r)}}
@@ -123,6 +129,7 @@ function derive(){
   const overall=top.length===5?rankRP(top.reduce((a,r)=>a+r.rank.rp,0)/5):null;
   M.st={exs,days,weeks,mus,xp,vol,prs,sets:setsN,mins,ranked,top,musRank,overall,level:levelOf(xp),streak:streaks(days,weeks,c)};
   M.st.badges=badges();
+  if(gameSync())derive();
 }
 function levelOf(xp){let l=1,need=200,left=xp;while(left>=need){left-=need;l++;need=200+(l-1)*50}return{l,left,need}}
 const goalFor=(c,wk)=>{const g=c.goalLog||[];let v=g.length?g[0].goal:c.goal;for(const e of g)if(e.from<=wk)v=e.goal;return v};

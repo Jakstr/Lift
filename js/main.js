@@ -15,7 +15,7 @@ for(const t of ['pointerdown','pointermove'])document.addEventListener(t,e=>{con
       if(!c&&UI.cur){UI.cur=null}else if(c&&(!UI.cur||c.u>(UI.cur.u||0)&&!(Date.now()-lastTouch<4000)))UI.cur=c;
       theme();changed()},s=>{const e=$('#sync');if(e)e.textContent=SYNC[s]});
     Store.keep();
-    if(!cfg().onb&&!UI.cur&&!UI.stack.length)startIntro();else if(!cfg().pal&&!UI.stack.length)open('colours');else showNews();
+    if(!cfg().onb&&!UI.cur&&!UI.stack.length)startIntro();else if(!cfg().pal&&!UI.stack.length)open('colours');else if(!seasonCheck())showNews();
   };
   A.retry=start;
   let boot=null,lastTouch=0;document.addEventListener('input',()=>lastTouch=Date.now(),true);document.addEventListener('click',()=>lastTouch=Date.now(),true);

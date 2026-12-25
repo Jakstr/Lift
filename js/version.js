@@ -1,4 +1,8 @@
 // news is written by hand and shown once after an update. at is stamped by tools/release.py.
-const BUILD={at:'2026-12-25T13:40+01:00',news:[
-  'Sick or away? Tap the streak and pause it. You have 21 pause days a year, and your next workout ends the pause.'
+const BUILD={at:'2026-12-25T13:54+01:00',news:[
+  'A new season every quarter. You climb from Bronze to Legend on XP, and keep the crest. Your strength ranks are not touched.',
+  'A boss every month. Every kilo you lift hurts it, and records hit twice as hard.',
+  'Quests give XP now, and all three open a chest.',
+  'Your streak gives up to 25% more XP.',
+  'Effects to unlock and choose between, under Settings.'
 ]};
