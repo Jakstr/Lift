@@ -3,7 +3,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(e
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#sheet').classList.contains('on'))shut();else if(UI.stack.length){const x=$('[data-a=edclose]',top_().el);if(top_().name==='intro')return;x?A.edclose(x):close()}});
 for(const t of ['pointerdown','pointermove'])document.addEventListener(t,e=>{const c=e.target.closest&&e.target.closest('.chart');for(const o of document.querySelectorAll('.chart.on'))if(o!==c)o.classList.remove('on');if(c)chartMove(c,e.clientX)});
 (async()=>{
-  document.body.insertAdjacentHTML('afterbegin',DEFS);
+  document.body.insertAdjacentHTML('afterbegin',EMB);
   Store.load();theme();UI.cur=Store.item('active','cur');
   const start=async()=>{try{await loadExercises()}catch(e){$('#view').innerHTML=`<div class="field hero"><div class="wrap"><h1>The exercise list did not load</h1><p style="margin:10px 0 16px">Check your connection. Your workouts are safe.</p><button class="btn go" data-a="retry">Try again</button></div></div>`;return}
     derive();

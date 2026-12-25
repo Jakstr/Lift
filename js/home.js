@@ -1,6 +1,6 @@
 // What fills the front page under the big button: shortcuts, the plan that fits today, three quests a week, small stats.
-const QB=[['qwalk','walk','Walk','Back'],['qpush','push','Push ups','Chest'],['logbody','scale','Weigh in','Arms'],['plates','bar','Plates','Shoulders']];
-const quickBar=()=>`<div class="qbar">${QB.map(([a,i,l,g],k)=>`<button data-a="${a}" class="g-${g}" style="--i:${k}"><span>${icon(i,26)}</span>${l}</button>`).join('')}</div>`;
+const QB=[['qwalk','shoe','Walk','#2F78EE'],['qpush','push','Push ups','#EA4557'],['logbody','scale','Weigh in','#8453E6'],['plates','bar','Plates','#E8960A']];
+const quickBar=()=>`<div class="qbar">${QB.map(([a,i,l,g],k)=>`<button data-a="${a}" style="--i:${k}"><span>${pico(i,g,62)}</span>${l}</button>`).join('')}</div>`;
 A.qwalk=()=>A.quick({dataset:{x:'Walking_Outdoor'}});A.qpush=()=>A.quick({dataset:{x:'Pushups'}});A.plates=()=>openPlates(60,cfg().bar);
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 // The plan whose main muscles have rested the longest comes first.
@@ -45,7 +45,7 @@ function statTiles(){
   <button class="tl g-Legs" data-a="toprog"><small>Time this week</small><b class="num">${durT(mins[7]*6e4).replace(' min','m').replace(' h','h')}</b>${spark(mins,'Training time, last eight weeks')}<em>${fx(mins.slice(0,7).reduce((a,b)=>a+b,0)/7/60,1)} h in a normal week</em></button>
   ${p?`<button class="tl g-Chest" data-a="exercise" data-x="${esc(p.x)}"><small>Latest record</small><span class="row" style="gap:10px">${thumb(exOf(p.x))}<b class="num">${bestText(exOf(p.x),p.k,p.v).replace(' incl. body','')}</b></span><em>${esc(exOf(p.x).n.replace(/ \(.*/,''))}${p.k==='e1'?' 1RM':''}, ${ago(pw.start)}</em></button>`:''}
   <button class="tl g-Arms" data-a="torank"><small>Overall rank</small><span class="row" style="gap:10px">${plate(o,52)}<b style="font-size:19px">${o?o.name:'Not placed'}</b></span><em>${o?o.next?`${fx(o.next-o.rp,0)} points to go`:'Top of the ladder':`${s.top.length} of 5 lifts`}</em></button>
-  <button class="tl wide g-Shoulders" data-a="tobadge"><span class="row"><small class="sp">Level ${l.l}</small><small class="num">${fx(l.need-l.left,0)} XP left</small></span>${pbar(l.left/l.need,'var(--gc)')}${(b=>b?`<em>Next badge: ${b.n}, ${fx(Math.floor(b.v),0)} of ${fx(b.g,0)}</em>`:'')(s.badges.filter(b=>!b.ok&&b.v>0).sort((a,b)=>b.v/b.g-a.v/a.g)[0])}</button></div></div></section>`;
+  <button class="tl wide g-Shoulders" data-a="tobadge"><span class="row">${levelArt(l.l,50)}<span class="sp"><span class="row"><b class="sp" style="font-size:19px">Level ${l.l}</b><small class="num">${fx(l.need-l.left,0)} XP left</small></span>${pbar(l.left/l.need,'var(--gc)')}</span></span>${(b=>b?`<span class="row nbd">${badgeArt(b,50)}<em class="sp">Next badge: ${b.n}<br>${fx(Math.floor(b.v),0)} of ${fx(b.g,0)}</em></span>`:'')(s.badges.filter(b=>!b.ok&&b.v>0).sort((a,b)=>b.v/b.g-a.v/a.g)[0])}</button></div></div></section>`;
 }
 const goTab=(t,f)=>()=>{if(f)f();setTab(t)};
 A.toprog=goTab('prog',()=>UI.ptab='all');A.torank=goTab('ranks');A.tobadge=goTab('prog',()=>UI.ptab='bdg');

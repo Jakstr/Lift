@@ -22,24 +22,6 @@ const hitFill=h=>m=>{const a=h[m];if(!a)return null;const f=a.plan?a.done/a.plan
 const exFill=x=>m=>x.p.includes(m)?heat(0):x.s.includes(m)?heat(3):null;
 const rankFill=m=>{const r=M.st.musRank[m];return r?{c:r.color,o:1}:null};
 
-/* rank plate */
-const RIM=[[0,0],[0,0],[0,0],[1,18],[1.6,24],['p',8],['s',16,3],['s',12,6],['s',24,7]];
-function rim(t){const [a,n,k]=RIM[t];let d='';if(a==='p'){for(let i=0;i<n;i++){const an=(i+.5)/n*6.28318;d+=(i?'L':'M')+(50+48.5*Math.cos(an)).toFixed(2)+' '+(50+48.5*Math.sin(an)).toFixed(2)}return d+'Z'}
-  if(a==='s'){for(let i=0;i<n*2;i++){const an=i/(n*2)*6.28318-1.5708,r=i%2?48.5-k:48.5;d+=(i?'L':'M')+(50+r*Math.cos(an)).toFixed(2)+' '+(50+r*Math.sin(an)).toFixed(2)}return d+'Z'}
-  if(!a)return 'M50 2a48 48 0 1 0 .01 0z';for(let i=0;i<144;i++){const an=i/144*6.28318,r=47-a+a*Math.cos(n*an);d+=(i?'L':'M')+(50+r*Math.cos(an)).toFixed(2)+' '+(50+r*Math.sin(an)).toFixed(2)}return d+'Z'}
-const INK=['#fff','#fff','#23262D','#3A2A00','#05383A','#fff','#fff','#fff','#fff'];
-function plate(r,size=44,big){
-  if(!r)return `<svg class="plate" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="4" stroke-dasharray="7 8"/><circle cx="50" cy="50" r="9" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="4"/></svg>`;
-  const t=r.tier,c=TIERS[t][2],n=r.div,ink=INK[t],u='g'+t;let s=`<path d="${rim(t)}" fill="url(#${u})"/>`;
-  s+=`<circle cx="50" cy="50" r="${big?33:36}" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="2.5"/><circle cx="50" cy="50" r="${big?31:34}" fill="#000" fill-opacity=".16"/>`;
-  if(t>=2){const k=t>=5?5:3;for(let i=0;i<k;i++){const a=i/k*6.28318-1.5708,w=t>=5?.32:.42;const P=(R,q)=>(50+R*Math.cos(a+q)).toFixed(1)+' '+(50+R*Math.sin(a+q)).toFixed(1);s+=`<path d="M${P(24.5,-w)}A24.5 24.5 0 0 1 ${P(24.5,w)}" stroke="#000" stroke-opacity=".34" stroke-width="7" stroke-linecap="round" fill="none"/>`}}
-  s+=`<circle cx="50" cy="50" r="15.5" fill="#fff" fill-opacity=".9"/><circle cx="50" cy="50" r="15.5" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1.5"/>`;
-  for(let i=0;i<n;i++)s+=`<rect x="${50-(n*6-1.6)/2+i*6}" y="42" width="4.4" height="16" rx="1.6" fill="#16171B"/>`;
-  if(big){const id='tp'+Math.random().toString(36).slice(2,7);s+=`<path id="${id}" d="M50 50m-37.2 0a37.2 37.2 0 1 1 74.4 0a37.2 37.2 0 1 1 -74.4 0" fill="none"/><text class="lett" fill="${ink}" font-size="8.5"><textPath href="#${id}" startOffset="25%" text-anchor="middle">${TIERS[t][0].toUpperCase()}</textPath></text><text class="lett" fill="${ink}" font-size="8.5"><textPath href="#${id}" startOffset="75%" text-anchor="middle">${TIERS[t][0].toUpperCase()}</textPath></text>`}
-  return `<svg class="plate ${big?'big':''}" width="${size}" height="${size}" viewBox="0 0 100 100" role="img" aria-label="${esc(r.name)}">${s}</svg>`;
-}
-const DEFS=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${TIERS.map((t,i)=>`<linearGradient id="g${i}" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="color-mix(in srgb,${t[2]} 72%,#fff)"/><stop offset=".45" stop-color="${t[2]}"/><stop offset="1" stop-color="color-mix(in srgb,${t[2]} 74%,#000)"/></linearGradient>`).join('')}</defs></svg>`;
-
 /* the week as a loaded bar: one plate per workout */
 const WK=['var(--disc)','var(--disc2)','var(--musc)','var(--disc)','var(--disc2)','var(--musc)','var(--disc)'];
 function weekBar(done,goal,anim){
@@ -58,12 +40,14 @@ function barbell(side,bar){
 /* charts: one series, one axis, tooltip on touch and hover */
 const nice=(lo,hi)=>{if(lo===hi){lo-=1;hi+=1}const st=10**Math.floor(Math.log10((hi-lo)/3)),k=[1,2,2.5,5,10].map(m=>m*st).find(s=>(hi-lo)/s<=4)||st*10;const a=[];for(let v=Math.floor(lo/k)*k;v<=hi+k*.999;v+=k)a.push(+v.toFixed(6));return a};
 const dT=(t,y)=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',...(y?{year:'numeric'}:{})});
-function lineChart(pts,{fmt=v=>fx(v,1),goal,label=''}={}){
+function lineChart(pts,{fmt=v=>fx(v,1),goal,label='',best}={}){
   if(!pts.length)return '';const W=640,H=250,L=52,R=16,T=16,B=30,vs=pts.map(p=>p.v).concat(goal!=null?[goal]:[]),tk=nice(Math.min(...vs),Math.max(...vs)),lo=tk[0],hi=tk[tk.length-1],t0=pts[0].t,t1=pts[pts.length-1].t,X=t=>t1===t0?(L+W-R)/2:L+(t-t0)/(t1-t0)*(W-L-R),Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
   let s=tk.map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" class="grid"/><text x="${L-8}" y="${Y(v)+6}" text-anchor="end" class="tick">${esc(fmt(v))}</text>`).join('');
   if(goal!=null)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(goal)}" y2="${Y(goal)}" class="goal"/><text x="${W-R}" y="${Y(goal)-8}" text-anchor="end" class="tick strong">Goal ${esc(fmt(goal))}</text>`;
-  s+=`<path d="${pts.map((p,i)=>(i?'L':'M')+X(p.t).toFixed(1)+' '+Y(p.v).toFixed(1)).join('')}" class="line"/>`;
+  const ln=pts.map((p,i)=>(i?'L':'M')+X(p.t).toFixed(1)+' '+Y(p.v).toFixed(1)).join(''),li=pts[pts.length-1];if(pts.length>1)s+=`<path d="${ln}L${X(t1).toFixed(1)} ${H-B}L${X(t0).toFixed(1)} ${H-B}Z" class="area"/>`;s+=`<path d="${ln}" class="line"/>`;
   if(pts.length<=12)s+=pts.map(p=>`<circle cx="${X(p.t)}" cy="${Y(p.v)}" r="4.5" class="dot"/>`).join('');
+  else s+=`<circle cx="${X(li.t)}" cy="${Y(li.v)}" r="6" class="dot"/>`;
+  if(best&&pts.length>2){const b=pts.reduce((a,p)=>p.v>a.v?p:a),bx=X(b.t),by=Y(b.v);s+=`<circle cx="${bx}" cy="${by}" r="9" fill="#F2A20C" class="bst"/><path d="${starP(5,5.5,2.4,bx,by)}" fill="#fff"/><text x="${bx<W-190?bx+16:bx-16}" y="${by+7}" text-anchor="${bx<W-190?'start':'end'}" class="tick strong halo">Best ${esc(fmt(b.v))}</text>`}
   s+=`<text x="${L}" y="${H-6}" class="tick">${dT(t0,t1-t0>3e10)}</text>`+(t1!==t0?`<text x="${W-R}" y="${H-6}" text-anchor="end" class="tick">${dT(t1,t1-t0>3e10)}</text>`:'');
   return `<div class="chart" data-pts="${esc(JSON.stringify(pts.map(p=>[+X(p.t).toFixed(1),+Y(p.v).toFixed(1),fmt(p.v)+(label?' '+label:''),dT(p.t,1)])))}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Line chart, latest ${esc(fmt(pts[pts.length-1].v))}">${s}<line class="cross" y1="${T}" y2="${H-B}"/></svg><div class="tip"></div></div>`;
 }

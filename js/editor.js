@@ -139,7 +139,7 @@ function livePR(c,x,e,s){
   if(pr)s.pr=pr;
   const old=Math.max(st?st.score:0,...others.map(q=>scoreOf(x,valOf(x,q,bw),bw,cfg().sex))),sc=scoreOf(x,v,bw,cfg().sex),a=rankOf(old),n=rankOf(sc);
   if(n&&a&&n.step>a.step){toast(`${plate(n,46)}<span>${esc(x.n)} is now ${n.name}<small>${setText(x,s)}</small></span>`);flecks(innerWidth/2,90,70);beep([[660,0],[880,.12],[1175,.24]])}
-  else if(pr){toast(`${icon('medal',30)}<span>${pr==='Heaviest weight'?'Heaviest you have lifted':pr==='Best 1RM'?'New best 1RM':'New record'}<small>${esc(x.n)}, ${setText(x,s)}${pr==='Best 1RM'?', 1RM about '+kgT(v,1):''}</small></span>`,'pr');beep([[660,0],[990,.12]])}
+  else if(pr){toast(`${pico('cup','#D9304A',46)}<span>${pr==='Heaviest weight'?'Heaviest you have lifted':pr==='Best 1RM'?'New best 1RM':'New record'}<small>${esc(x.n)}, ${setText(x,s)}${pr==='Best 1RM'?', 1RM about '+kgT(v,1):''}</small></span>`,'pr');beep([[660,0],[990,.12]])}
 }
 /* rest timer */
 function setRest(sec){const o=UI.cur;if(!o)return;if(sec>0)o.rest={end:Date.now()+sec*1000,len:sec};else delete o.rest;keep('active');tickRest(true)}
