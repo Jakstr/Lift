@@ -14,7 +14,7 @@ for(const t of ['pointerdown','pointermove'])document.addEventListener(t,e=>{con
       // another tab finished, started or changed the workout
       if(!c&&UI.cur){UI.cur=null}else if(c&&(!UI.cur||c.u>(UI.cur.u||0)&&!(Date.now()-lastTouch<4000)))UI.cur=c;
       theme();changed()},s=>{const e=$('#sync');if(e)e.textContent=SYNC[s]});
-    Store.keep();
+    Store.keep();Cloud.on(()=>{theme();changed()});
     if(!cfg().onb&&!UI.cur&&!UI.stack.length)startIntro();else if(!cfg().pal&&!UI.stack.length)open('colours');else if(!seasonCheck())showNews();
   };
   A.retry=start;

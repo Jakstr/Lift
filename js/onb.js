@@ -9,7 +9,7 @@ const recPlan=()=>{const d=OB.d;return d.place==='none'?5:d.place==='db'?4:d.goa
 PAGES.intro=()=>{
   const k=OSTEPS[OB.i],d=OB.d,q=(t,b)=>`<h1>${t}</h1>${b}`,next=(t='Next')=>`<button class="btn go full huge" data-a="obnext">${t}</button>`;
   const body={
-    hello:()=>`<div class="stage ob" data-tap="0"></div>${q('Welcome to Lift','')}${next('Get started')}<button class="btn full" data-a="restore">I have a backup</button>`,
+    hello:()=>`<div class="stage ob" data-tap="0"></div>${q('Welcome to Lift','')}${next('Get started')}<button class="btn full" data-a="obrestore">I have a backup</button>`,
     figure:()=>`<div class="stage ob" data-tap="0"></div>${q('Pick your figure',`<div class="pick two2">${[['m','Male'],['f','Female']].map(([v,l])=>`<button data-a="obset" data-k="sex" data-v="${v}" class="${d.sex===v?'on':''}">${l}</button>`).join('')}</div>`)}${next()}`,
     colours:()=>`<div class="stage ob" data-tap="0"></div>${q('Pick your colours',swatches())}${next()}`,
     weight:()=>`<span class="sp"></span>${q('What do you weigh?',`<div class="wt"><button class="ib" data-a="obw" data-v="-1" aria-label="Less">−</button><input id="obw" inputmode="decimal" aria-label="Body weight" value="${fx(d.unit==='lb'?d.w/LB:d.w,1)}"><button class="ib" data-a="obw" data-v="1" aria-label="More">+</button></div><div class="pick two2" style="width:220px;margin:auto">${['kg','lb'].map(u=>`<button data-a="obset" data-k="unit" data-v="${u}" class="${d.unit===u?'on':''}">${u}</button>`).join('')}</div><p class="mut">Your ranks are based on it.</p>`)}<span class="sp"></span>${next()}`,

@@ -12,7 +12,13 @@ A gym workout tracker for the phone. Log sets live or from a plan, see which mus
 - Import from Liftoff, Strong and Hevy
 - Works without a connection once it has been opened
 
-Everything is saved in the browser on your own device. Nothing is sent anywhere, so take a backup now and then: Settings, Your data, Back up.
+Everything is saved in the browser on your own device. Nothing is sent anywhere unless you turn on automatic backup.
+
+## Backup
+
+Settings, Your data, Automatic backup saves a copy to a private repository on your own GitHub after every workout. It takes two steps on GitHub: a private repository named `lift-backup`, and a fine-grained key that can only write there. The app links to both with the fields filled in. The key stays in the browser and is never part of a backup. On a new phone, connect to the same repository and the history comes back. Every copy is kept as a commit.
+
+You can also save a file: Settings, Your data, Backup file.
 
 ## Put it on an iPhone
 
