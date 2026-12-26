@@ -1,6 +1,7 @@
 // news is written by hand and shown once after an update. at is stamped by tools/release.py.
-const BUILD={at:'2026-12-26T19:39+01:00',news:[
-  'The rest timer learns how long you rest on each exercise. After a few sets it uses your own time. You can still pick a fixed one, or turn it off under Settings, Training.',
-  'Automatic backup: after every workout, Lift can save a copy to a private place on your own GitHub. Set it up once under Settings, Your data.',
-  'On a new phone you get everything back by connecting to the same place.'
+const BUILD={at:'2026-12-26T22:58+01:00',news:[
+  'Every exercise shows a still picture of the muscles it works, with a close-up of each one. Open the exercise and scroll down.',
+  'Swipe a set to the left to remove it. Changed your mind? Tap Undo.',
+  'After a workout you see your streak go up, then the workout in numbers, every exercise with its rank, and what you earned.',
+  'Old workouts show the same for each exercise: rank, records and how it went against the time before.'
 ]};

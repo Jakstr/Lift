@@ -3,10 +3,12 @@
 A gym workout tracker for the phone. Log sets live or from a plan, see which muscles you hit, keep a streak, and earn a rank on every lift.
 
 - Over 900 exercises, with an animated 2D figure for the common ones
+- A still muscle map for every exercise, with a close-up of each muscle
 - Records, 1RM, rank per exercise and overall, XP and badges
 - Streak that allows days off and can be paused when you are sick or away, optional weekly goal
 - A season every quarter, a boss every month, weekly quests with a chest, a streak bonus and effects to unlock
 - Suggested workout from the muscles that have rested the longest, and a heads up when a lift stands still
+- After a workout: your streak, the numbers, the rank of every exercise and what you earned
 - Every set measured against last time, a balance check between muscle groups, and a week in review
 - Rest timer that learns how long you rest on each exercise
 - Plate calculator, warm-up sets, body weight and goals

@@ -31,7 +31,7 @@ A.shut=()=>shut();
 function ask(title,text,opts){return new Promise(r=>{sheetDone=r;sheet(title,`<p class="mut" style="margin-bottom:16px">${text}</p><div style="display:grid;gap:10px">${opts.map(([l,v,c=''])=>`<button class="btn full ${c}" data-a="answer" data-v="${v}">${l}</button>`).join('')}</div>`)})}
 A.answer=el=>shut(el.dataset.v);
 const menu=items=>`<div class="menu">${items.filter(Boolean).map(([a,ic,l,c=''])=>`<button data-a="${a}" class="${c}">${icon(ic)}${l}</button>`).join('')}</div>`;
-function toast(html,cls=''){const t=document.createElement('div');t.className='toast '+cls;t.innerHTML=html;$('#toast').append(t);while($('#toast').children.length>3)$('#toast').firstChild.remove();setTimeout(()=>t.remove(),3700)}
+function toast(html,cls=''){const t=document.createElement('div');t.className='toast '+cls;t.innerHTML=html;$('#toast').append(t);while($('#toast').children.length>3)$('#toast').firstChild.remove();setTimeout(()=>t.remove(),cls==='und'?6200:3700)}
 const say=t=>toast(`<span>${esc(t)}</span>`);
 
 /* sound */
@@ -189,10 +189,10 @@ A.finish=async()=>{
   if(!ex.length){const a=await ask('No sets are ticked off','Tick the sets you have done, or discard this workout.',[['Keep going','no','go'],['Discard workout','yes','bad']]);if(a==='yes')dropCur();return}
   if(left){const a=await ask('Finish workout?',`${left} ${left===1?'set is':'sets are'} not ticked off and will be left out.`,[['Finish','yes','go'],['Keep going','no']]);if(a!=='yes')return}
   let end=Date.now();if(end-o.start>4*36e5){const a=await ask('Did you forget to stop?',`The clock says ${durT(end-o.start)}.`,[['Save as 60 minutes','60','go'],['Keep the full time','all']]);if(!a)return;if(a==='60')end=o.start+36e5}
-  const before={lvl:M.st.level.l,badges:M.st.badges.filter(b=>b.ok).map(b=>b.n),overall:M.st.overall,game:snapGame()};
+  const before={lvl:M.st.level.l,badges:M.st.badges.filter(b=>b.ok).map(b=>b.n),overall:M.st.overall,streak:snapStreak(),mus:Object.fromEntries(Object.entries(M.st.musRank).map(([m,r])=>[m,r.step])),game:snapGame()};
   const id='w'+o.start.toString(36);Store.put(monthId(o.start),id,{name:!o.name.trim()||o.name===o.auto?dayName(ex):o.name.trim(),start:o.start,end,...(o.gym?{gym:o.gym}:{}),note:o.note||'',tpl:o.tpl||null,ex});
   Store.putMany(Rest.rows(o));Store.del('active','cur');UI.cur=null;if(lock)lock.release().catch(()=>{});derive();
-  const p=UI.stack.pop();p.el.remove();renderNav();open('summary',{id,before,fresh:1});renderTab();
+  const p=UI.stack.pop();p.el.remove();renderNav();open('summary',{id,before});renderTab();
 };
 function dropCur(){Store.del('active','cur');UI.cur=null;if(lock)lock.release().catch(()=>{});close();renderNav()}
 A.discard=async()=>{if(await ask('Discard this workout?','Nothing from it will be saved.',[['Keep going','no','go'],['Discard workout','yes','bad']])==='yes')dropCur()};

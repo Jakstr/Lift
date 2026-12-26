@@ -92,7 +92,7 @@ function derive(){
   // how long the streak was on each day, for the bonus
   const td=[...new Set(M.w.map(w=>dnum(w.start)))].sort((a,b)=>a-b),dm=new Map(td.map(d=>[d,1])),PS=pauses(dm,dnum(Date.now())).set,run=new Map();td.forEach((d,i)=>{let g=99;if(i){g=0;for(let q=td[i-1]+1;q<d;q++)if(!PS.has(q))g++}run.set(d,g<=c.rest?run.get(td[i-1])+1:1)});
   M.w.forEach((w,wi)=>{
-    const bw=bwAt(w.start),d=dnum(w.start),wk=wnum(d),info=w.$={vol:0,sets:0,reps:0,prs:[],ups:[],mus:{},dist:0,dmg:0,crit:0};
+    const bw=bwAt(w.start),d=dnum(w.start),wk=wnum(d),info=w.$={rk:{},vol:0,sets:0,reps:0,prs:[],ups:[],mus:{},dist:0,dmg:0,crit:0};
     let hitN=0;
     for(const e of w.ex){
       const x=exOf(e.x),sets=e.sets.filter(s=>s.k!=='w');if(!sets.length)continue;
@@ -106,15 +106,17 @@ function derive(){
       if('wba'.includes(x.t)){pr('e1',b.v,'Best 1RM');if(x.t!=='a')pr('w',b.w,'Heaviest weight');pr('sv',b.sv,'Best set volume')}
       else pr('v',b.v,x.t==='r'?'Most reps':x.t==='t'?'Longest time':'Longest distance');
       info.dmg+=b.hit||0;if(info.prs.some(p=>p.x===x.i))info.crit+=b.hit||0;
-      const sc=scoreOf(x,b.v,bw,c.sex);
+      const sc=scoreOf(x,b.v,bw,c.sex),r0=st.score;
       if(sc>st.score){const a=rankOf(st.score),n=rankOf(sc);if(st.n&&a&&n.step>a.step)info.ups.push({x:x.i,from:a.step,to:n.step});else if(!a)info.ups.push({x:x.i,from:-1,to:n.step});st.score=sc}
+      // the rank of this exercise before and after the workout
+      if(st.score)info.rk[x.i]={a:info.rk[x.i]?info.rk[x.i].a:r0,b:st.score};
       st.n++;st.last=w.start;st.h.push({g:w.gym,t:w.start,id:w.id,v:b.v,w:b.w,vol:b.vol,r:b.r,s:b.s,sets,b:sets});
     }
     for(const m in info.mus){const o=mus[m]||(mus[m]={last:0,lastP:0});if(info.mus[m]>=1)o.last=w.start}
     const prEx=new Set(info.prs.map(p=>p.x)).size;info.prEx=prEx;prs+=prEx;
     const ups=info.ups.reduce((a,u)=>a+(u.from<0?1:u.to-u.from),0);
-    info.xp=100+(d<GAME0?info.sets:Math.min(SETCAP,info.sets))*6+Math.min(120,Math.floor(info.vol/200))+Math.min(120,Math.round(info.dist*8))+prEx*30+Math.min(150,ups*25);
-    info.bonus=d<GAME0?0:Math.round(info.xp*Math.min(25,run.get(d))/100);info.xp+=info.bonus;
+    info.xpb=[['Turning up',100],['Sets',(d<GAME0?info.sets:Math.min(SETCAP,info.sets))*6],['Weight lifted',Math.min(120,Math.floor(info.vol/200))],['Distance',Math.min(120,Math.round(info.dist*8))],['Records',prEx*30],['Rank ups',Math.min(150,ups*25)]];
+    info.xp=info.xpb.reduce((a,q)=>a+q[1],0);info.bonus=d<GAME0?0:Math.round(info.xp*Math.min(25,run.get(d))/100);info.xp+=info.bonus;info.xpb=[...info.xpb,['Streak bonus',info.bonus]].filter(q=>q[1]);
     xp+=info.xp;vol+=info.vol;setsN+=info.sets;info.no=wi+1;
     const mm=w.end?Math.min(300,(w.end-w.start)/6e4):0;mins+=mm;
     days.set(d,(days.get(d)||0)+1);
