@@ -15,7 +15,7 @@ const wnum=n=>Math.floor((n+3)/7);              // Monday-based week number
 const weekStart=w=>w*7-3;                        // day number of that Monday
 const dayDate=n=>{const d=new Date(n*DAY);return new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())};
 const monthId=t=>{const d=new Date(t);return 'w-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
-const DEF={goal:3,rest:2,unit:'kg',sex:'m',restSec:120,bar:20,sound:true,theme:'auto',autoRest:true,plates:[25,20,15,10,5,2.5,1.25],place:'gym',weekGoal:false};
+const DEF={goal:3,rest:2,unit:'kg',sex:'m',restSec:120,restLearn:true,bar:20,sound:true,theme:'auto',autoRest:true,plates:[25,20,15,10,5,2.5,1.25],place:'gym',weekGoal:false};
 const cfg=()=>({...DEF,...(Store.item('settings','main')||{})});
 const LB=.45359237;
 const toU=kg=>cfg().unit==='lb'?kg/LB:kg;

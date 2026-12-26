@@ -8,7 +8,8 @@ A gym workout tracker for the phone. Log sets live or from a plan, see which mus
 - A season every quarter, a boss every month, weekly quests with a chest, a streak bonus and effects to unlock
 - Suggested workout from the muscles that have rested the longest, and a heads up when a lift stands still
 - Every set measured against last time, a balance check between muscle groups, and a week in review
-- Plate calculator, warm-up sets, rest timer, body weight and goals
+- Rest timer that learns how long you rest on each exercise
+- Plate calculator, warm-up sets, body weight and goals
 - Import from Liftoff, Strong and Hevy
 - Works without a connection once it has been opened
 

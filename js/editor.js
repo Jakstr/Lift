@@ -128,9 +128,10 @@ A.tick=el=>{
   if(c.m==='active'&&s.k!=='w')livePR(c,x,e,s);
   redrawEx(c);const nr=$(`.exb[data-i="${c.i}"] .sr[data-j="${c.j}"]`,c.p.el);nr&&nr.classList.add('pop');if(nr&&c.m==='active'){const b=$('[data-a=tick]',nr).getBoundingClientRect();flecks(b.x+b.width/2,b.y+b.height/2,14)}
   if(c.m!=='active')return;
+  Rest.tick(c.o,c.i,c.j);
   const nx=c.o.ex[c.i+1];
   if(e.ss&&nx&&nx.ss===e.ss&&nx.sets.some(q=>!q.ok)){$(`.exb[data-i="${c.i+1}"]`,c.p.el)?.scrollIntoView({behavior:calm()?'auto':'smooth',block:'center'});return}
-  if(cfg().autoRest&&c.o.ex.some(q=>q.sets.some(z=>!z.ok)))setRest(e.rest||cfg().restSec);else setRest(0);
+  if(cfg().autoRest&&c.o.ex.some(q=>q.sets.some(z=>!z.ok))){const n=Rest.secs(e);Rest.started(c.o,n);setRest(n)}else setRest(0);
 };
 function livePR(c,x,e,s){
   const st=M.st.exs[x.i],bw=M.bw,v=valOf(x,s,bw),others=c.o.ex.filter(q=>q.x===x.i).flatMap(q=>q.sets).filter(q=>q!==s&&q.ok&&q.k!=='w');
@@ -156,12 +157,12 @@ setInterval(()=>{if(!UI.cur)return;tickRest();const t=secT((Date.now()-UI.cur.st
 
 /* exercise options */
 A.exinfo=el=>open('exercise',{id:el.dataset.x});
-A.exmenu=el=>{const c=ctx(el);UI.sel=c;UI.menuI=c.i;const e=c.o.ex[c.i],n=c.o.ex.length;sheet(esc(exOf(e.x).n),menu([exOf(e.x).t==='w'&&c.m!=='x'&&['warm2','warm','Add warm-up sets'],c.i>0&&['exup','up','Move up'],c.i<n-1&&['exdown','down','Move down'],c.i<n-1&&['exss','link',e.ss&&c.o.ex[c.i+1].ss===e.ss?'Break up superset':'Superset with the next one'],['exswap','swap','Replace exercise'],['exnote','note',e.note!=null?'Remove note':'Add note'],['exrest','timer',`Rest after each set: ${secT(e.rest||cfg().restSec)}`],['exrm','trash','Remove exercise','red']]))};
+A.exmenu=el=>{const c=ctx(el);UI.sel=c;UI.menuI=c.i;const e=c.o.ex[c.i],n=c.o.ex.length;sheet(esc(exOf(e.x).n),menu([exOf(e.x).t==='w'&&c.m!=='x'&&['warm2','warm','Add warm-up sets'],c.i>0&&['exup','up','Move up'],c.i<n-1&&['exdown','down','Move down'],c.i<n-1&&['exss','link',e.ss&&c.o.ex[c.i+1].ss===e.ss?'Break up superset':'Superset with the next one'],['exswap','swap','Replace exercise'],['exnote','note',e.note!=null?'Remove note':'Add note'],['exrest','timer',`Rest after each set: ${secT(Rest.secs(e))}`],['exrm','trash','Remove exercise','red']]))};
 const mv=d=>()=>{const c=UI.sel,a=c.o.ex;[a[c.i],a[c.i+d]]=[a[c.i+d],a[c.i]];shut();redrawAll(c)};A.exup=mv(-1);A.exdown=mv(1);
 A.exss=()=>{const c=UI.sel,a=c.o.ex[c.i],b=c.o.ex[c.i+1];if(a.ss&&b.ss===a.ss){const id=a.ss;for(let k=c.i+1;k<c.o.ex.length&&c.o.ex[k].ss===id;k++)delete c.o.ex[k].ss;if(!(c.i&&c.o.ex[c.i-1].ss===id))delete a.ss}else{const id=a.ss||b.ss||uid();a.ss=b.ss=id}shut();redrawAll(c)};
 A.exnote=()=>{const c=UI.sel,e=c.o.ex[c.i];if(e.note!=null)delete e.note;else e.note='';shut();redrawEx(c);if(e.note==='')$('#n-'+c.i,c.p.el)?.focus()};
-A.exrest=()=>sheet('Rest after each set',`<div class="pcs">${[45,60,90,120,150,180,240,300].map(s=>`<button class="btn" data-a="exrestset" data-v="${s}">${secT(s)}</button>`).join('')}</div>`);
-A.exrestset=el=>{const c=UI.sel;c.o.ex[c.i].rest=+el.dataset.v;keep(c.m);shut()};
+A.exrest=()=>{const c=UI.sel,e=c.o.ex[c.i],a={...e,rest:0};sheet('Rest after each set',`${Rest.on()?`<button class="btn full ${e.rest?'':'go'}" data-a="exrestset" data-v="0">${icon('timer',20)}Automatic, ${secT(Rest.secs(a))}</button><p class="mut" style="font-size:15px;margin:8px 0 14px">${Rest.got(e.x)?'That is what you usually take on this one.':'It learns from how long you really rest.'}</p>`:''}<div class="pcs">${[45,60,90,120,150,180,240,300].map(s=>`<button class="btn ${e.rest===s?'go':''}" data-a="exrestset" data-v="${s}">${secT(s)}</button>`).join('')}</div>`)};
+A.exrestset=el=>{const e=UI.sel.o.ex[UI.sel.i],v=+el.dataset.v;if(v)e.rest=v;else delete e.rest;keep(UI.sel.m);shut()};
 A.exrm=()=>{const c=UI.sel;c.o.ex.splice(c.i,1);shut();redrawAll(c)};
 A.exswap=()=>{const c=UI.sel;shut();open('picker',{one:1,title:'Replace with',mus:groupOf(exOf(c.o.ex[c.i].x).p[0])||'',done:ids=>{const e=c.o.ex[c.i];e.x=ids[0];e.sets=e.sets.map(s=>({k:s.k}));keep(c.m)}})};
 A.addex=el=>{const c=ctx(el);open('picker',{title:'Add exercises',done:ids=>{for(const id of ids)c.o.ex.push(mkEx(id,null,c.o.gym));keep(c.m)}})};
@@ -190,7 +191,7 @@ A.finish=async()=>{
   let end=Date.now();if(end-o.start>4*36e5){const a=await ask('Did you forget to stop?',`The clock says ${durT(end-o.start)}.`,[['Save as 60 minutes','60','go'],['Keep the full time','all']]);if(!a)return;if(a==='60')end=o.start+36e5}
   const before={lvl:M.st.level.l,badges:M.st.badges.filter(b=>b.ok).map(b=>b.n),overall:M.st.overall,game:snapGame()};
   const id='w'+o.start.toString(36);Store.put(monthId(o.start),id,{name:!o.name.trim()||o.name===o.auto?dayName(ex):o.name.trim(),start:o.start,end,...(o.gym?{gym:o.gym}:{}),note:o.note||'',tpl:o.tpl||null,ex});
-  Store.del('active','cur');UI.cur=null;if(lock)lock.release().catch(()=>{});derive();
+  Store.putMany(Rest.rows(o));Store.del('active','cur');UI.cur=null;if(lock)lock.release().catch(()=>{});derive();
   const p=UI.stack.pop();p.el.remove();renderNav();open('summary',{id,before,fresh:1});renderTab();
 };
 function dropCur(){Store.del('active','cur');UI.cur=null;if(lock)lock.release().catch(()=>{});close();renderNav()}
